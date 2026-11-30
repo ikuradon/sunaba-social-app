@@ -25,6 +25,7 @@ export enum Features {
   ShareDestinationsEnable = 'share_destinations:enable',
   PostViewCountsEnable = 'post_view_counts:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
+  PostEditingEnable = 'post_editing:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',
