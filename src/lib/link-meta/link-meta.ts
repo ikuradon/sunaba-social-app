@@ -1,6 +1,7 @@
 import {LINK_META_PROXY} from '#/lib/constants'
 import {getGiphyMetaUri} from '#/lib/strings/embed-player'
 import {parseStarterPackUri} from '#/lib/strings/starter-pack'
+import {APP_HOST} from '#/env'
 import {type app} from '#/lexicons'
 import {isBskyAppUrl} from '../strings/url-helpers'
 
@@ -87,8 +88,16 @@ export async function getLinkMeta(
 
   const isExternalUrl =
     (urlp.protocol === 'https:' || urlp.protocol === 'http:') &&
-    urlp.hostname !== 'bsky.app' &&
-    !urlp.hostname.endsWith('.bsky.app')
+    urlp.hostname !== APP_HOST &&
+    !urlp.hostname.endsWith(`.${APP_HOST}`)
+  const proxy = LINK_META_PROXY('')
+  if (!proxy) {
+    /*
+     * No link-card service is configured, so the link is posted as it is
+     * instead of being sent to a third party.
+     */
+    return {...meta, error: 'Link previews are not available'}
+  }
   const controller = new AbortController()
   const to = setTimeout(() => controller.abort(), timeout || 5e3)
 
@@ -96,10 +105,9 @@ export async function getLinkMeta(
     if (isExternalUrl) {
       onFetchStart?.()
     }
-    const response = await fetch(
-      `${LINK_META_PROXY('')}${encodeURIComponent(url)}`,
-      {signal: controller.signal},
-    )
+    const response = await fetch(`${proxy}${encodeURIComponent(url)}`, {
+      signal: controller.signal,
+    })
 
     const body = (await response.json()) as CardybLinkMetaResponse
 

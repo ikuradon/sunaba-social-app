@@ -21,6 +21,17 @@ import {
   toShortUrl,
 } from '../../src/lib/strings/url-helpers'
 
+/*
+ * GIFs are off in the sunaba build and the proxy hosts have no default (see
+ * `#/env/sunaba`), so the GIF tests below turn them on.
+ */
+jest.mock('#/env', () => ({
+  ...jest.requireActual<typeof import('#/env')>('#/env'),
+  FEATURES: {gif: true, video: false},
+  GIF_KLIPY_PROXY_HOST: 'k.gifs.test',
+  GIF_TENOR_PROXY_HOST: 't.gifs.test',
+}))
+
 describe('detectLinkables', () => {
   const inputs = [
     'no linkable',
@@ -233,11 +244,11 @@ describe('cleanError', () => {
 describe('toNiceDomain', () => {
   const inputs = [
     'https://example.com/index.html',
-    'https://bsky.app',
-    'https://bsky.social',
+    'https://sunaba.network',
+    'https://sunaba.io',
     '#123123123',
   ]
-  const outputs = ['example.com', 'bsky.app', 'Bluesky Social', '#123123123']
+  const outputs = ['example.com', 'sunaba.network', 'sunaba', '#123123123']
 
   it("displays the url's host in a easily readable manner", () => {
     for (let i = 0; i < inputs.length; i++) {
@@ -275,8 +286,8 @@ describe('toShareUrl', () => {
   const inputs = ['https://bsky.app', '/3jk7x4irgv52r', 'item/test/123']
   const outputs = [
     'https://bsky.app',
-    'https://bsky.app/3jk7x4irgv52r',
-    'https://bsky.app/item/test/123',
+    'https://sunaba.network/3jk7x4irgv52r',
+    'https://sunaba.network/item/test/123',
   ]
 
   it('appends https, when not present', () => {
@@ -465,70 +476,81 @@ describe('parseEmbedPlayerFromUrl', () => {
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
-    },
-    {
-      type: 'youtube_video',
-      source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=1',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
       playerUri:
-        'https://bsky.app/iframe/youtube.html?videoId=videoId&start=3723',
-    },
-    {
-      type: 'youtube_video',
-      source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
-    },
-    {
-      type: 'youtube_video',
-      source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
-    },
-    {
-      type: 'youtube_video',
-      source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=1',
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=1',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
       playerUri:
-        'https://bsky.app/iframe/youtube.html?videoId=videoId&start=90',
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=3723',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
+    },
+    {
+      type: 'youtube_video',
+      source: 'youtube',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=1',
+    },
+    {
+      type: 'youtube_video',
+      source: 'youtube',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=90',
+    },
+    {
+      type: 'youtube_video',
+      source: 'youtube',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
+    },
+    {
+      type: 'youtube_video',
+      source: 'youtube',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_short',
       source: 'youtubeShorts',
       hideDetails: true,
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
     {
       type: 'youtube_video',
       source: 'youtube',
-      playerUri: 'https://bsky.app/iframe/youtube.html?videoId=videoId&start=0',
+      playerUri:
+        'https://sunaba.network/iframe/youtube.html?videoId=videoId&start=0',
     },
 
     undefined,
@@ -779,7 +801,7 @@ describe('parseEmbedPlayerFromUrl', () => {
       source: 'tenor',
       isGif: true,
       hideDetails: true,
-      playerUri: 'https://t.gifs.bsky.app/someID_AAAAM/someName.gif',
+      playerUri: 'https://t.gifs.test/someID_AAAAM/someName.gif',
       dimensions: {
         width: 100,
         height: 100,
@@ -872,7 +894,7 @@ describe('parseEmbedPlayerFromUrl', () => {
       source: 'klipy',
       isGif: true,
       hideDetails: true,
-      playerUri: 'https://k.gifs.bsky.app/ii/abc123/73/ac/someFile.gif',
+      playerUri: 'https://k.gifs.test/ii/abc123/73/ac/someFile.gif',
       dimensions: {
         width: 300,
         height: 200,
@@ -885,7 +907,7 @@ describe('parseEmbedPlayerFromUrl', () => {
       source: 'klipy',
       isGif: true,
       hideDetails: true,
-      playerUri: 'https://k.gifs.bsky.app/ii/abc123/73/ac/someFile.gif',
+      playerUri: 'https://k.gifs.test/ii/abc123/73/ac/someFile.gif',
       dimensions: {
         width: 300,
         height: 200,
@@ -1092,10 +1114,10 @@ describe('klipyUrlToBskyGifUrl', () => {
   ]
 
   it.each(inputs)(
-    'returns url with k.gifs.bsky.app as hostname for input url',
+    'returns url with the configured proxy as hostname for input url',
     input => {
       const out = klipyUrlToBskyGifUrl(input)
-      expect(out.startsWith('https://k.gifs.bsky.app/')).toEqual(true)
+      expect(out.startsWith('https://k.gifs.test/')).toEqual(true)
     },
   )
 
@@ -1104,7 +1126,7 @@ describe('klipyUrlToBskyGifUrl', () => {
       'https://static.klipy.com/ii/abc123/73/ac/someFile.gif?hh=200&ww=300',
     )
     expect(out).toEqual(
-      'https://k.gifs.bsky.app/ii/abc123/73/ac/someFile.gif?hh=200&ww=300',
+      'https://k.gifs.test/ii/abc123/73/ac/someFile.gif?hh=200&ww=300',
     )
   })
 

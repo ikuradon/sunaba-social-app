@@ -29,6 +29,10 @@ jest.mock('#/logger/sentry/lib', () => ({
     ),
   },
 }))
+jest.mock('#/lib/constants', () => ({
+  ...jest.requireActual<typeof import('#/lib/constants')>('#/lib/constants'),
+  LINK_META_PROXY: () => 'https://linkmeta.test/v1/extract?url=',
+}))
 jest.mock('#/lib/media/manip', () => ({
   downloadAndResize: (...args: unknown[]) => mockDownloadAndResize(...args),
 }))
@@ -208,7 +212,7 @@ test.each(['download', 'empty download', 'processing'])(
 
 test.each([
   'https://images.example/photo.jpg',
-  'https://bsky.app/profile/example.test',
+  'https://sunaba.network/profile/example.test',
   'not a URL',
 ])('skipped metadata for %s creates no preview spans', async uri => {
   const result = await resolveLink({} as LinkResolvers, uri)
@@ -226,10 +230,10 @@ test.each([
 })
 
 test.each([
-  'https://bsky.app',
-  'http://bsky.app/profile/example.test',
-  'https://BSKY.APP/profile/example.test',
-  'https://www.bsky.app/profile/example.test',
+  'https://sunaba.network',
+  'http://sunaba.network/profile/example.test',
+  'https://SUNABA.NETWORK/profile/example.test',
+  'https://www.sunaba.network/profile/example.test',
 ])('internal metadata requests for %s create no preview spans', async uri => {
   const result = await resolveLink({} as LinkResolvers, uri)
 

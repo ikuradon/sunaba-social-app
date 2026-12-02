@@ -26,6 +26,7 @@ import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {PROD_DEFAULT_FEED} from '#/lib/constants'
 import {replaceEqualDeep} from '#/lib/functions'
+import {removeUnprovidedDefaultFeeds} from '#/lib/saved-feeds'
 import {getAge} from '#/lib/strings/time'
 import {GCTIME, STALE} from '#/state/queries'
 import {
@@ -111,7 +112,13 @@ export function usePreferencesQuery() {
          */
         const preferences: UsePreferencesQueryResponse = {
           ...res,
-          savedFeeds: res.savedFeeds.filter(f => f.type !== 'unknown'),
+          /*
+           * Accounts made by an older build can have Bluesky's default feeds
+           * (Discover...) saved; sunaba provides none, so they are dropped.
+           */
+          savedFeeds: removeUnprovidedDefaultFeeds(
+            res.savedFeeds.filter(f => f.type !== 'unknown'),
+          ),
           /**
            * Special preference, only used for following feed, previously
            * called `home`

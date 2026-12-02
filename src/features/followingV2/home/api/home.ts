@@ -2,6 +2,7 @@ import {type Client} from '@atproto/lex'
 import {type AtUriString} from '@atproto/syntax'
 
 import {PROD_DEFAULT_FEED} from '#/lib/constants'
+import {FEATURES} from '#/env'
 import {type app} from '#/lexicons'
 import {CustomFeedAPI} from './custom'
 import {FollowingFeedAPI} from './following'
@@ -87,7 +88,7 @@ export class HomeFeedAPI implements FeedAPI {
      * A range bounded by `since` sits above posts already loaded, so it never
      * runs out into Discover.
      */
-    if (res.cursor || since !== undefined) {
+    if (res.cursor || since !== undefined || !FEATURES.discoverFallback) {
       return res
     }
 

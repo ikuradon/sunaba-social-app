@@ -84,7 +84,8 @@ export function httpStarterPackUriToAtUri(httpUri?: string): string | null {
 export function getStarterPackOgCard(
   didOrStarterPack: bsky.starterPack.AnyStarterPackView | string,
   rkey?: string,
-) {
+): string | undefined {
+  if (!OGCARD_URL) return undefined
   if (typeof didOrStarterPack === 'string') {
     return `${OGCARD_URL}/start/${didOrStarterPack}/${rkey}`
   } else {

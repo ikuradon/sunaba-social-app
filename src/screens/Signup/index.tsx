@@ -3,10 +3,8 @@ import {AppState, type AppStateStatus, View} from 'react-native'
 import ReactNativeDeviceAttest from 'react-native-device-attest'
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller'
 import Animated, {FadeIn, LayoutAnimationConfig} from 'react-native-reanimated'
-import {tokens} from '@bsky.app/alf'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {FEEDBACK_FORM_URL} from '#/lib/constants'
 import {logger} from '#/logger'
 import {useServiceQuery} from '#/state/queries/service'
 import {useStarterPackQuery} from '#/state/queries/starter-packs'
@@ -22,11 +20,10 @@ import {
 import {StepCaptcha} from '#/screens/Signup/StepCaptcha'
 import {StepHandle} from '#/screens/Signup/StepHandle'
 import {StepInfo} from '#/screens/Signup/StepInfo'
-import {atoms as a, native, useBreakpoints, useTheme} from '#/alf'
+import {atoms as a, native, useTheme} from '#/alf'
 import {AppLanguageDropdown} from '#/components/AppLanguageDropdown'
 import {Divider} from '#/components/Divider'
 import {LinearGradientBackground} from '#/components/LinearGradientBackground'
-import {InlineLinkText} from '#/components/Link'
 import {ScreenTransition} from '#/components/ScreenTransition'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
@@ -42,7 +39,6 @@ export function Signup({onPressBack}: {onPressBack: () => void}) {
     ...initialState,
     analytics: ax,
   })
-  const {gtMobile} = useBreakpoints()
   const submit = useSubmitSignup()
 
   useEffect(() => {
@@ -224,27 +220,6 @@ export function Signup({onPressBack}: {onPressBack: () => void}) {
                         a.align_center,
                       ]}>
                       <AppLanguageDropdown />
-                      <View
-                        style={
-                          gtMobile
-                            ? [a.flex_1, a.flex, a.flex_row, a.justify_end]
-                            : [a.flex_shrink]
-                        }>
-                        <Text
-                          style={[
-                            t.atoms.text_contrast_medium,
-                            !gtMobile && a.text_md,
-                            {paddingInline: tokens.space.sm},
-                          ]}>
-                          <Trans>Having trouble?</Trans>{' '}
-                          <InlineLinkText
-                            label={l`Contact support`}
-                            to={FEEDBACK_FORM_URL({email: state.email})}
-                            style={[!gtMobile && a.text_md]}>
-                            <Trans>Contact support</Trans>
-                          </InlineLinkText>
-                        </Text>
-                      </View>
                     </View>
                   </View>
                 </ScreenTransition>
