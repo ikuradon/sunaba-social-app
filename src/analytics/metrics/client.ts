@@ -11,7 +11,13 @@ type Event<M extends Record<string, any>> = {
   metadata: Record<string, any>
 }
 
-const TRACKING_ENDPOINT = env.METRICS_API_HOST + '/t'
+/**
+ * Empty when no metrics host is configured, which is the default: events are
+ * dropped on the floor instead of being sent anywhere.
+ */
+const TRACKING_ENDPOINT = env.METRICS_API_HOST
+  ? env.METRICS_API_HOST + '/t'
+  : ''
 const logger = Logger.create(Logger.Context.Metric, {})
 
 /**
@@ -57,6 +63,8 @@ export class MetricsClient<M extends Record<string, any>> {
     payload: M[E],
     metadata: Record<string, any> = {},
   ) {
+    if (!TRACKING_ENDPOINT) return
+
     this.start()
 
     const e: Event<M> = {
