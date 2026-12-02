@@ -755,7 +755,7 @@ export const PERMUTATIONS: Permutation[] = [
       by: author({
         displayName:
           'A display name that is much too long to fit on one line of the card',
-        handle: 'a-very-long-handle-for-testing.bsky.social',
+        handle: 'a-very-long-handle-for-testing.example.com',
         verified: true,
       }),
     }),

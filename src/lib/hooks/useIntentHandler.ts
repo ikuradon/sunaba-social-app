@@ -15,7 +15,7 @@ import {useCloseAllActiveElements} from '#/state/util'
 import {useIntentDialogs} from '#/components/intents/IntentDialogs'
 import {getTrendingTopicFeedUri} from '#/components/TrendingTopics'
 import {useAnalytics} from '#/analytics'
-import {IS_IOS, IS_NATIVE} from '#/env'
+import {APP_HOST, IS_IOS, IS_NATIVE} from '#/env'
 import {
   parseWidgetExploreClick,
   parseWidgetTopicClick,
@@ -46,7 +46,7 @@ export function useIntentHandler() {
       }
 
       const referrerInfo = await Referrer.getReferrerInfo()
-      if (referrerInfo && referrerInfo.hostname !== 'bsky.app') {
+      if (referrerInfo && referrerInfo.hostname !== APP_HOST) {
         ax.metric('deepLink:referrerReceived', {
           to: url,
           referrer: referrerInfo?.referrer,

@@ -15,6 +15,14 @@ export function getReferrerInfo(): Promise<ReferrerInfo | null> {
   return Promise.resolve(getReferrerInfoSync())
 }
 
+/*
+ * Referrals from the app's own origin are not interesting. This module cannot
+ * import the app's env, so it reads the build variable the same way.
+ */
+const APP_URL_VALUE: string =
+  process.env.EXPO_PUBLIC_APP_URL || 'https://sunaba.network'
+const APP_HOST = new URL(APP_URL_VALUE).hostname
+
 function getReferrerInfoSync(): ReferrerInfo | null {
   if (
     Platform.OS === 'web' &&
@@ -25,7 +33,7 @@ function getReferrerInfoSync(): ReferrerInfo | null {
   ) {
     try {
       const url = new URL(document.referrer)
-      if (url.hostname !== 'bsky.app') {
+      if (url.hostname !== APP_HOST) {
         return {
           referrer: url.href,
           hostname: url.hostname,

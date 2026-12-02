@@ -29,13 +29,13 @@ describe('getAppQrContext', () => {
 describe('getAppQrUrl', () => {
   it('builds a post URL with the ref param', () => {
     expect(getAppQrUrl({type: 'post', name: 'alice.com', rkey: '3abc'})).toBe(
-      'https://bsky.app/profile/alice.com/post/3abc?ref=web_qr',
+      'https://sunaba.network/profile/alice.com/post/3abc?ref=web_qr',
     )
   })
 
   it('builds a profile URL for a DID', () => {
     expect(getAppQrUrl({type: 'profile', name: 'did:plc:abc'})).toBe(
-      'https://bsky.app/profile/did:plc:abc?ref=web_qr',
+      'https://sunaba.network/profile/did:plc:abc?ref=web_qr',
     )
   })
 })

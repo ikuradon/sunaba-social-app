@@ -1,6 +1,9 @@
-import {type DidString} from '@atproto/syntax'
-
 import packageJson from '#/../package.json'
+
+/*
+ * Addresses and DIDs (sunaba.network), configured at build time.
+ */
+export * from '#/env/sunaba'
 
 /**
  * The semver version of the app, as defined in `package.json.`
@@ -66,45 +69,29 @@ export const LOG_LEVEL = (process.env.EXPO_PUBLIC_LOG_LEVEL || 'info') as
 export const LOG_DEBUG: string = process.env.EXPO_PUBLIC_LOG_DEBUG || ''
 
 /**
- * The DID of the Bluesky appview to proxy to
- */
-export const BLUESKY_PROXY_DID: DidString =
-  process.env.EXPO_PUBLIC_BLUESKY_PROXY_DID || 'did:web:api.bsky.app'
-
-/**
- * The DID of the chat service to proxy to
- */
-export const CHAT_PROXY_DID: DidString =
-  process.env.EXPO_PUBLIC_CHAT_PROXY_DID || 'did:web:api.bsky.chat'
-
-/**
- * The DID of the moderation service to proxy requests to.
- */
-export const MOD_PROXY_DID: DidString | undefined =
-  process.env.EXPO_PUBLIC_MOD_PROXY_DID
-
-/**
- * Metrics API host
+ * Metrics API host. Empty (the default) means no events are sent anywhere;
+ * sunaba does not collect usage metrics.
  */
 export const METRICS_API_HOST: string =
-  process.env.EXPO_PUBLIC_METRICS_API_HOST || 'https://events.bsky.app'
+  process.env.EXPO_PUBLIC_METRICS_API_HOST || ''
 
 /**
- * Growthbook API host
+ * Growthbook API host. Empty (the default) means feature gates are never
+ * fetched, so every gated feature stays at its default (off).
  */
 export const GROWTHBOOK_API_HOST: string =
-  process.env.EXPO_PUBLIC_GROWTHBOOK_API_HOST || `${METRICS_API_HOST}/gb`
+  process.env.EXPO_PUBLIC_GROWTHBOOK_API_HOST || ''
 
 /**
- * Growthbook client key
+ * Growthbook client key. There is no default.
  */
 export const GROWTHBOOK_CLIENT_KEY: string =
-  process.env.EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY || 'sdk-7gkUkGy9wguUjyFe'
+  process.env.EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY || ''
 
 /**
- * Sentry DSN for telemetry
+ * Sentry is not used, so there is no DSN to read: the SDK stays disabled.
  */
-export const SENTRY_DSN: string | undefined = process.env.EXPO_PUBLIC_SENTRY_DSN
+export const SENTRY_DSN: string | undefined = undefined
 
 /**
  * Sentry release name. Sentry only compares releases by version when they're
@@ -115,12 +102,6 @@ export const SENTRY_DSN: string | undefined = process.env.EXPO_PUBLIC_SENTRY_DSN
  * the CI workflows, `Dockerfile` and `scripts/post-web-build.js`.
  */
 export const SENTRY_RELEASE = `xyz.blueskyweb.app@${RELEASE_VERSION}`
-
-/**
- * Bitdrift API key. If undefined, Bitdrift should be disabled.
- */
-export const BITDRIFT_API_KEY: string | undefined =
-  process.env.EXPO_PUBLIC_BITDRIFT_API_KEY
 
 /**
  * GCP project ID which is required for native device attestation. On web, this
@@ -136,7 +117,8 @@ export const GCP_PROJECT_ID: number =
  * locally running server, see `env.example` for more.
  */
 export const GEOLOCATION_DEV_URL = process.env.GEOLOCATION_DEV_URL
-export const GEOLOCATION_PROD_URL = `https://ip.bsky.app`
+export const GEOLOCATION_PROD_URL =
+  process.env.EXPO_PUBLIC_GEOLOCATION_URL || ''
 export const GEOLOCATION_URL = IS_DEV
   ? (GEOLOCATION_DEV_URL ?? GEOLOCATION_PROD_URL)
   : GEOLOCATION_PROD_URL
@@ -146,7 +128,8 @@ export const GEOLOCATION_URL = IS_DEV
  * locally running server, see `env.example` for more.
  */
 export const LIVE_EVENTS_DEV_URL = process.env.LIVE_EVENTS_DEV_URL
-export const LIVE_EVENTS_PROD_URL = `https://live-events.workers.bsky.app`
+export const LIVE_EVENTS_PROD_URL =
+  process.env.EXPO_PUBLIC_LIVE_EVENTS_URL || ''
 export const LIVE_EVENTS_URL = IS_DEV
   ? (LIVE_EVENTS_DEV_URL ?? LIVE_EVENTS_PROD_URL)
   : LIVE_EVENTS_PROD_URL
@@ -156,7 +139,7 @@ export const LIVE_EVENTS_URL = IS_DEV
  * locally running server, see `env.example` for more.
  */
 export const APP_CONFIG_DEV_URL = process.env.APP_CONFIG_DEV_URL
-export const APP_CONFIG_PROD_URL = `https://app-config.workers.bsky.app`
+export const APP_CONFIG_PROD_URL = process.env.EXPO_PUBLIC_APP_CONFIG_URL || ''
 export const APP_CONFIG_URL = IS_DEV
   ? (APP_CONFIG_DEV_URL ?? APP_CONFIG_PROD_URL)
   : APP_CONFIG_PROD_URL

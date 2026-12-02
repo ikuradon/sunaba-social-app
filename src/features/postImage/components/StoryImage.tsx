@@ -49,6 +49,7 @@ import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {Text} from '#/components/Typography'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
+import {APP_HOST} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {STORY_HEIGHT, STORY_WIDTH, type StorySky} from '../const'
@@ -606,7 +607,7 @@ function StoryCard({
             // The date's size, the counts' color
             {marginLeft: 'auto', color: c.text},
           ]}>
-          bsky.app
+          {APP_HOST}
         </Text>
       </View>
     </View>
