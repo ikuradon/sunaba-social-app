@@ -11,14 +11,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover"
     />
-    <!--
-      Preconnect to essential domains
-    -->
-    <link rel="preconnect" href="https://bsky.social">
-    <link rel="preconnect" href="https://go.bsky.app">
     <!-- let js set by leaving empty -->
     <title></title>
-    <meta name="description" content="Social media as it should be. Find your community among millions of users, unleash your creativity, and have some fun again." />
+    <meta name="description" content="sunaba.network is a social app on the AT Protocol. It is not an official Bluesky app." />
 
     <link rel="preload" as="font" type="font/woff2" href="/assets/assets/fonts/inter/InterVariable.woff2" crossorigin>
 
@@ -59,16 +54,16 @@
         font-synthesis-weight: none;
       }
       :root {
-        --text: black;
-        --background: white;
-        --backgroundLight: #e2e7ee;
+        --text: #3B2A1A;
+        --background: #FBF6EC;
+        --backgroundLight: #EADFCB;
       }
       @media (prefers-color-scheme: dark) {
         :root {
           color-scheme: dark;
-          --text: white;
-          --background: black;
-          --backgroundLight: #232e3e;
+          --text: #F3E9DA;
+          --background: #1E1913;
+          --backgroundLight: #3A332A;
         }
       }
       html,
@@ -82,28 +77,28 @@
       html.theme--light,
       html.theme--light body,
       html.theme--light #root {
-        background-color: white;
-        --text: black;
-        --background: white;
-        --backgroundLight: #DCE2EA;
+        background-color: #FBF6EC;
+        --text: #3B2A1A;
+        --background: #FBF6EC;
+        --backgroundLight: #EADFCB;
       }
       html.theme--dark,
       html.theme--dark body,
       html.theme--dark #root {
         color-scheme: dark;
-        background-color: black;
-        --text: white;
-        --background: black;
-        --backgroundLight: #232E3E;
+        background-color: #1E1913;
+        --text: #F3E9DA;
+        --background: #1E1913;
+        --backgroundLight: #3A332A;
       }
       html.theme--dim,
       html.theme--dim body,
       html.theme--dim #root {
         color-scheme: dark;
-        background-color: #151D28;
-        --text: white;
-        --background: #151D28;
-        --backgroundLight: #2C3A4E;
+        background-color: #26201A;
+        --text: #F3E9DA;
+        --background: #26201A;
+        --backgroundLight: #3A332A;
       }
       #splash {
         display: flex;
@@ -116,6 +111,7 @@
         justify-content: center;
       }
       #splash svg {
+        color: var(--text);
         position: relative;
         top: -50px;
         width: 100px;
@@ -166,10 +162,10 @@
             width: 80%;
           "
         >
-          <h1 lang="en">Bluesky</h1>
-          <p lang="en">Social media as it should be. Find your community among millions of users, unleash your creativity, and have some fun again.</p>
+          <h1 lang="en">sunaba</h1>
+          <p lang="en">sunaba.network is a social app on the AT Protocol. It is not an official Bluesky app.</p>
           <div data-nosnippet>
-            <p lang="en">Enable JavaScript to use Bluesky.</p>
+            <p lang="en">Enable JavaScript to use sunaba.</p>
             <p lang="en" style="margin: 20px 0;">
               <button
                 type="submit"
@@ -195,8 +191,8 @@
 
     <!-- The root element for your Expo app. -->
     <div id="splash">
-      <!-- Bluesky SVG -->
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 57"><path fill="#006AFF" d="M13.873 3.805C21.21 9.332 29.103 20.537 32 26.55v15.882c0-.338-.13.044-.41.867-1.512 4.456-7.418 21.847-20.923 7.944-7.111-7.32-3.819-14.64 9.125-16.85-7.405 1.264-15.73-.825-18.014-9.015C1.12 23.022 0 8.51 0 6.55 0-3.268 8.579-.182 13.873 3.805ZM50.127 3.805C42.79 9.332 34.897 20.537 32 26.55v15.882c0-.338.13.044.41.867 1.512 4.456 7.418 21.847 20.923 7.944 7.111-7.32 3.819-14.64-9.125-16.85 7.405 1.264 15.73-.825 18.014-9.015C62.88 23.022 64 8.51 64 6.55c0-9.818-8.578-6.732-13.873-2.745Z"/></svg>
+      <!-- sunaba logo -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(16 42 30)"><rect x="40" y="6" width="4" height="26" rx="2" fill="currentColor"/><path d="M36.5 8.5h11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M35 30h14l-1.6 14.5c-.3 2.6-2.6 4.5-5.4 4.5s-5.1-1.9-5.4-4.5z" fill="currentColor"/></g><path d="M4 54c5-12 13-19 20.5-17 4.2 1.1 6 4.5 8.5 4.5 3-.2 5-7.5 12.5-7.5C52 34 58 42 60 54z" fill="#D9822B"/><circle cx="12" cy="58.5" r="1.8" fill="#D9822B"/><circle cx="22" cy="59.5" r="1.4" fill="#D9822B"/><circle cx="50" cy="59" r="1.6" fill="#D9822B"/></svg>
     </div>
     <div id="root">
     </div>

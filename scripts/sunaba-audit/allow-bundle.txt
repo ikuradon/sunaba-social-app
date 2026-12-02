@@ -1,0 +1,10 @@
+# label	path glob (relative to the bundle)	literal (the matched string, exactly)	needle (`*` = any context; else it must be in every occurrence of the literal in that file)	reason
+official-host	_expo/static/js/web/messages-*.js	bsky.social	@jcsalterego.bsky.social	translated alt text describing a bundled announcement screenshot (a post by @jcsalterego.bsky.social); text only, no request
+official-host	_expo/static/js/web/index-*.js	bsky.app	name:"bsky.app"	the npm package name from package.json, which is bundled for its version; not an address
+telemetry	_expo/static/js/web/index-*.js	growthbook.io	apiHost||"https://cdn.growthbook.io"	the GrowthBook SDK's built-in default host. The SDK is never initialised (no client key, see src/analytics/features/index.ts), so it makes no request
+link-card-gif	_expo/static/js/web/index-*.js	giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off
+link-card-gif	_expo/static/js/web/index-*.js	i.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off
+link-card-gif	_expo/static/js/web/index-*.js	www.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off
+link-card-gif	_expo/static/js/web/index-*.js	www.i.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off
+link-card-gif	_expo/static/js/web/index-*.js	media.tenor.com	*	host detection for GIF links; inert while FEATURES.gif is off and no proxy host is set
+link-card-gif	_expo/static/js/web/index-*.js	klipy.com	*	host detection for GIF links; inert while FEATURES.gif is off and no proxy host is set

@@ -1,0 +1,16 @@
+# label	path glob	literal (the matched string, exactly)	line needle (`*` = any line)	reason
+# One matched literal is accepted when its label, file and text equal an entry. Other literals on the same line are judged on their own.
+plc-direct	src/env/sunaba.ts	plc.directory	'https://plc.directory',	production PLC default. sunaba accounts are registered in the official directory; every other build overrides it with EXPO_PUBLIC_PLC_URL
+link-card-gif	src/lib/strings/embed-player.ts	giphy.com	*	host detection for pasted GIF links; inert unless FEATURES.gif is on (it is off)
+link-card-gif	src/lib/strings/embed-player.ts	tenor.com	*	host detection for pasted GIF links; inert unless FEATURES.gif is on and a proxy host is set
+link-card-gif	src/lib/strings/embed-player.ts	klipy.com	*	host detection for pasted GIF links; inert unless FEATURES.gif is on and a proxy host is set
+official-host	src/components/dialogs/nuxs/BookmarksAnnouncement.tsx	bsky.social	@jcsalterego.bsky.social	alt text describing a bundled screenshot (a post by @jcsalterego.bsky.social); text only, no request
+link-card-gif	src/features/gifPicker/utils.ts	media.tenor.com	*	rewrite to the configured proxy host only; no default host, inert while FEATURES.gif is off
+link-card-gif	src/features/gifPicker/utils.ts	klipy.com	*	rewrite to the configured proxy host only; no default host, inert while FEATURES.gif is off
+link-card-gif	src/lib/api/resolve.ts	klipy.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/lib/strings/embed-player.ts	www.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/lib/strings/embed-player.ts	i.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/lib/strings/embed-player.ts	www.i.giphy.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/lib/strings/embed-player.ts	media.tenor.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/view/com/composer/drafts/state/api.ts	media.tenor.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it
+link-card-gif	src/view/com/composer/drafts/state/api.ts	klipy.com	*	host detection for GIF links; inert while FEATURES.gif is off, no request is made to it

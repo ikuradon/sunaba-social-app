@@ -52,14 +52,14 @@ func TestRenderBase_NoindexMeta(t *testing.T) {
 
 func TestRenderPost_EmitsJSONLD(t *testing.T) {
 	pv := makePostView("alice.bsky.social", "did:plc:alice", "abc123", "hello")
-	ld, err := buildPostJSONLD(pv, nil, "https://bsky.app/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
+	ld, err := buildPostJSONLD(pv, nil, "https://sunaba.network/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
 	if err != nil {
 		t.Fatal(err)
 	}
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL": "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL": "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"postJSONLD":   ld,
 	})
 
@@ -72,7 +72,7 @@ func TestRenderPost_EmitsJSONLD(t *testing.T) {
 		t.Errorf("expected WebPage envelope, got %v", parsed["@type"])
 	}
 	// Canonical link should be the handle-form URL.
-	if !strings.Contains(html, `<link rel="canonical" href="https://bsky.app/profile/alice.bsky.social/post/abc123" />`) {
+	if !strings.Contains(html, `<link rel="canonical" href="https://sunaba.network/profile/alice.bsky.social/post/abc123" />`) {
 		t.Errorf("canonical link missing or wrong:\n%s", html)
 	}
 }
@@ -81,11 +81,11 @@ func TestRenderPost_OGImageMatchesJSONLD(t *testing.T) {
 	thumb1 := "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/abc@jpeg"
 	thumb2 := "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/def@jpeg"
 	pv := makePostView("alice.bsky.social", "did:plc:alice", "abc123", "look", withImages(thumb1, thumb2))
-	ld, _ := buildPostJSONLD(pv, nil, "https://bsky.app/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
+	ld, _ := buildPostJSONLD(pv, nil, "https://sunaba.network/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL": "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL": "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"postJSONLD":   ld,
 		"imgThumbUrls": []string{thumb1, thumb2},
 	})
@@ -113,11 +113,11 @@ func TestRenderPost_OGImageMatchesJSONLD_Gallery(t *testing.T) {
 	thumb2 := "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/g2@jpeg"
 	pv := makePostView("alice.bsky.social", "did:plc:alice", "abc123", "gallery", withGallery(thumb1, thumb2))
 	thumbs := extractPostMedia(pv, false)
-	ld, _ := buildPostJSONLD(pv, nil, "https://bsky.app/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
+	ld, _ := buildPostJSONLD(pv, nil, "https://sunaba.network/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL": "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL": "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"postJSONLD":   ld,
 		"imgThumbUrls": thumbs,
 	})
@@ -145,10 +145,10 @@ func TestRenderPost_FallsBackToCanonicalizeFilter(t *testing.T) {
 	ld, _ := buildPostJSONLD(pv, nil, "u", "", hideEmbedLabels, hideReplyLabels)
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":   pv,
-		"requestURI": "https://bsky.app/profile/alice.bsky.social/post/abc123?utm=foo",
+		"requestURI": "https://sunaba.network/profile/alice.bsky.social/post/abc123?utm=foo",
 		"postJSONLD": ld,
 	})
-	if !strings.Contains(html, `<link rel="canonical" href="https://bsky.app/profile/alice.bsky.social/post/abc123" />`) {
+	if !strings.Contains(html, `<link rel="canonical" href="https://sunaba.network/profile/alice.bsky.social/post/abc123" />`) {
 		t.Errorf("expected canonicalize_url filter to strip query; got:\n%s", html)
 	}
 }
@@ -161,8 +161,8 @@ func TestRenderProfile_EmitsJSONLD(t *testing.T) {
 	}
 	html := renderTemplate(t, "profile.html", pongo2.Context{
 		"profileView":   pv,
-		"requestURI":    "https://bsky.app/profile/alice.bsky.social",
-		"canonicalURL":  "https://bsky.app/profile/alice.bsky.social",
+		"requestURI":    "https://sunaba.network/profile/alice.bsky.social",
+		"canonicalURL":  "https://sunaba.network/profile/alice.bsky.social",
 		"profileJSONLD": ld,
 	})
 
@@ -187,7 +187,7 @@ func TestRenderProfile_AuthRequiredEmitsJSONLD(t *testing.T) {
 	}
 	html := renderTemplate(t, "profile.html", pongo2.Context{
 		"profileView":   pv,
-		"requestURI":    "https://bsky.app/profile/alice.bsky.social",
+		"requestURI":    "https://sunaba.network/profile/alice.bsky.social",
 		"requiresAuth":  true,
 		"profileJSONLD": ld,
 	})
@@ -209,10 +209,10 @@ func TestRenderProfile_AuthRequiredEmitsJSONLD(t *testing.T) {
 func TestRenderPost_OGUrlMatchesCanonical(t *testing.T) {
 	pv := makePostView("alice.bsky.social", "did:plc:alice", "abc123", "hi")
 	ld, _ := buildPostJSONLD(pv, nil, "u", "", hideEmbedLabels, hideReplyLabels)
-	canonical := "https://bsky.app/profile/alice.bsky.social/post/abc123"
+	canonical := "https://sunaba.network/profile/alice.bsky.social/post/abc123"
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/did:plc:alice/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/did:plc:alice/post/abc123",
 		"canonicalURL": canonical,
 		"postJSONLD":   ld,
 	})
@@ -223,7 +223,7 @@ func TestRenderPost_OGUrlMatchesCanonical(t *testing.T) {
 		t.Errorf("canonical link missing or wrong:\n%s", html)
 	}
 	// DID-form request URI must not leak into og:url.
-	if strings.Contains(html, `<meta property="og:url" content="https://bsky.app/profile/did:plc:alice/post/abc123">`) {
+	if strings.Contains(html, `<meta property="og:url" content="https://sunaba.network/profile/did:plc:alice/post/abc123">`) {
 		t.Errorf("og:url should not echo DID-form request URI when canonical is set")
 	}
 }
@@ -237,8 +237,8 @@ func TestRenderPost_VideoWithoutThumbnailEmitsOGVideo(t *testing.T) {
 	videoURL := "https://video.bsky.app/v.m3u8"
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL": "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL": "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"postJSONLD":   ld,
 		"videoUrl":     videoURL,
 		"videoType":    "application/x-mpegURL",
@@ -257,8 +257,8 @@ func TestRenderPost_AuthRequiredNoindex(t *testing.T) {
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"requiresAuth":  true,
 		"profileHandle": "alice.bsky.social",
-		"requestURI":    "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL":  "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":    "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL":  "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"noindex":       true,
 		"nofollow":      true,
 	})
@@ -272,7 +272,7 @@ func TestRenderProfile_AuthRequiredNoindex(t *testing.T) {
 	pv := newProfileViewDetailed()
 	html := renderTemplate(t, "profile.html", pongo2.Context{
 		"profileView":  pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social",
 		"requiresAuth": true,
 		"noindex":      true,
 		"nofollow":     true,
@@ -286,11 +286,11 @@ func TestRenderProfile_AuthRequiredNoindex(t *testing.T) {
 // flip of the noindex flag for indexable pages.
 func TestRenderPost_PublicNoNoindex(t *testing.T) {
 	pv := makePostView("alice.bsky.social", "did:plc:alice", "abc123", "hello")
-	ld, _ := buildPostJSONLD(pv, nil, "https://bsky.app/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
+	ld, _ := buildPostJSONLD(pv, nil, "https://sunaba.network/profile/alice.bsky.social/post/abc123", "", hideEmbedLabels, hideReplyLabels)
 	html := renderTemplate(t, "post.html", pongo2.Context{
 		"postView":     pv,
-		"requestURI":   "https://bsky.app/profile/alice.bsky.social/post/abc123",
-		"canonicalURL": "https://bsky.app/profile/alice.bsky.social/post/abc123",
+		"requestURI":   "https://sunaba.network/profile/alice.bsky.social/post/abc123",
+		"canonicalURL": "https://sunaba.network/profile/alice.bsky.social/post/abc123",
 		"postJSONLD":   ld,
 	})
 	if strings.Contains(html, `<meta name="robots"`) {

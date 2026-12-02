@@ -162,7 +162,7 @@ func bskyPostURL(handle, rkey string) string {
 	if handle == "" || handle == "handle.invalid" || rkey == "" {
 		return ""
 	}
-	return fmt.Sprintf("https://bsky.app/profile/%s/post/%s", handle, rkey)
+	return fmt.Sprintf("%s/profile/%s/post/%s", appOrigin, handle, rkey)
 }
 
 // bskyPostURLFromATURI is bskyPostURL for callers holding an at-uri.
@@ -196,7 +196,7 @@ func bskyPostURLFromATURIWithDIDFallback(handle, atURI string) string {
 	if did == "" {
 		return ""
 	}
-	return fmt.Sprintf("https://bsky.app/profile/%s/post/%s", did, rkey)
+	return fmt.Sprintf("%s/profile/%s/post/%s", appOrigin, did, rkey)
 }
 
 // bskyProfileURL returns the canonical handle-form profile URL, or "" if
@@ -205,7 +205,7 @@ func bskyProfileURL(handle string) string {
 	if handle == "" || handle == "handle.invalid" {
 		return ""
 	}
-	return fmt.Sprintf("https://bsky.app/profile/%s", handle)
+	return fmt.Sprintf("%s/profile/%s", appOrigin, handle)
 }
 
 // extractPostMedia returns thumbnail URLs for the post's image, gallery,
@@ -321,7 +321,7 @@ func buildVideoObject(pv *appbsky.FeedDefs_PostView, embedURL, postText string, 
 	case pv.Author != nil && pv.Author.Handle != "" && pv.Author.Handle != "handle.invalid":
 		vo.Name = "Video by @" + pv.Author.Handle
 	default:
-		vo.Name = "Video on Bluesky"
+		vo.Name = "Video on sunaba"
 	}
 	if postText != "" {
 		vo.Description = postText
@@ -591,7 +591,7 @@ func buildReviewedBy(state *appbsky.ActorDefs_VerificationState) []*verifier {
 		if url := bskyProfileURL(handle); url != "" {
 			entry.URL = url
 		} else {
-			entry.URL = "https://bsky.app/profile/" + v.Issuer
+			entry.URL = appOrigin + "/profile/" + v.Issuer
 		}
 		out = append(out, entry)
 	}

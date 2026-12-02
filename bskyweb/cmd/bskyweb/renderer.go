@@ -66,6 +66,12 @@ func (r Renderer) Render(w io.Writer, name string, data any, c echo.Context) err
 			return errors.New("no pongo2.Context data was passed")
 		}
 	}
+	if ctx == nil {
+		ctx = pongo2.Context{}
+	}
+	// Available to every template, see origins.go.
+	ctx["appOrigin"] = appOrigin
+	ctx["embedOrigin"] = embedOrigin
 
 	var t *pongo2.Template
 	var err error

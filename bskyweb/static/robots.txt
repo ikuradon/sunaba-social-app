@@ -8,5 +8,3 @@
 User-Agent: *
 Disallow: /intent/compose
 Allow: /
-
-Sitemap: https://bsky.app/sitemap/users.xml.gz
