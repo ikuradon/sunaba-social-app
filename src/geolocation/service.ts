@@ -29,6 +29,7 @@ async function fetchGeolocationServiceData(
   url: string,
 ): Promise<Geolocation | undefined> {
   if (debug.enabled) return debug.resolve(debug.geolocation)
+  if (!url) return FALLBACK_GEOLOCATION_SERVICE_RESPONSE
   const res = await fetch(url)
   if (!res.ok) {
     throw new Error(`fetchGeolocationServiceData failed ${res.status}`)
