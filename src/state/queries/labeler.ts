@@ -11,6 +11,10 @@ import {
 } from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, usePdsClient} from '#/state/session'
+import {
+  filterAllowedLabelers,
+  isAllowedLabeler,
+} from '#/state/session/additional-moderation-authorities'
 import {app} from '#/lexicons'
 
 const labelerInfoQueryKeyRoot = 'labeler-info'
@@ -26,7 +30,7 @@ export const labelersInfoQueryKey = (dids: string[]) => [
 ]
 
 const createLabelersDetailedInfoQueryKey = (dids: string[]) =>
-  createQueryKey('labelers-detailed-info', {dids}, {persistedVersion: 1})
+  createQueryKey('labelers-detailed-info', {dids}, {persistedVersion: 2})
 
 export function useLabelerInfoQuery({
   did,
@@ -37,7 +41,7 @@ export function useLabelerInfoQuery({
 }) {
   const client = useAppviewClient()
   return useQuery({
-    enabled: !!did && enabled !== false,
+    enabled: !!did && isAllowedLabeler(did) && enabled !== false,
     queryKey: labelerInfoQueryKey(did as string),
     queryFn: async () => {
       const res = await client.call(app.bsky.labeler.getServices, {
@@ -49,8 +53,9 @@ export function useLabelerInfoQuery({
   })
 }
 
-export function useLabelersInfoQuery({dids}: {dids: string[]}) {
+export function useLabelersInfoQuery({dids: rawDids}: {dids: string[]}) {
   const client = useAppviewClient()
+  const dids = filterAllowedLabelers(rawDids)
   return useQuery({
     enabled: !!dids.length,
     queryKey: labelersInfoQueryKey(dids),
@@ -63,8 +68,13 @@ export function useLabelersInfoQuery({dids}: {dids: string[]}) {
   })
 }
 
-export function useLabelersDetailedInfoQuery({dids}: {dids: string[]}) {
+export function useLabelersDetailedInfoQuery({
+  dids: rawDids,
+}: {
+  dids: string[]
+}) {
   const client = useAppviewClient()
+  const dids = filterAllowedLabelers(rawDids)
   return useQuery({
     enabled: !!dids.length,
     queryKey: createLabelersDetailedInfoQueryKey(dids),

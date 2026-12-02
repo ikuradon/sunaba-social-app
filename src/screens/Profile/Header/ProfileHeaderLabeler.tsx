@@ -16,6 +16,7 @@ import {useLabelerSubscriptionMutation} from '#/state/queries/labeler'
 import {useLikeMutation, useUnlikeMutation} from '#/state/queries/like'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {useRequireAuth, useSession} from '#/state/session'
+import {isAllowedLabeler} from '#/state/session/additional-moderation-authorities'
 import {ProfileMenu} from '#/view/com/profile/ProfileMenu'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -350,7 +351,9 @@ export function HeaderLabelerButtons({
           <EditProfileDialog profile={profile} control={editProfileControl} />
           {IS_NATIVE && <InviteFriendsDialog control={inviteFriendsControl} />}
         </>
-      ) : !isAppLabeler(profile.did) && !minimal ? (
+      ) : isAllowedLabeler(profile.did) &&
+        !isAppLabeler(profile.did) &&
+        !minimal ? (
         // hidden in the minimal header, because it's not shadowed so the two buttons
         // can get out of sync. if you want to reenable, you'll need to add shadowing
         // to the subscribed state -sfn

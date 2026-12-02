@@ -1,15 +1,15 @@
 import {type AtUriString, type DidString} from '@atproto/syntax'
-import {api} from '@bsky/sdk'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {useMutation} from '@tanstack/react-query'
 
-import {isBlueskyModerationService} from '#/lib/constants'
+import {isBlueskyModerationService, MOD_PROXY_SERVICE} from '#/lib/constants'
 import {logger} from '#/logger'
 import {
   useFirstPartyProxyClient,
   useThirdPartyProxyClient,
 } from '#/state/session'
+import {MOD_PROXY_DID} from '#/env'
 import {com} from '#/lexicons'
 import {NEW_TO_OLD_REASONS_MAP, REPORT_MOD_TOOL_NAME} from './const'
 import {type ReportState} from './state'
@@ -44,6 +44,13 @@ export function useSubmitReportMutation() {
       }
 
       const labeler = state.selectedLabeler
+      /*
+       * Reports only ever go to this build's Ozone. A selected service with any
+       * other DID (e.g. restored from an old cache) is refused, not redirected.
+       */
+      if (labeler.creator.did !== MOD_PROXY_DID) {
+        throw new Error(_(msg`Please select a moderation service`))
+      }
       const labelerSupportedReasonTypes = labeler.reasonTypes || []
 
       let reasonType = state.selectedOption.reason
@@ -133,7 +140,7 @@ export function useSubmitReportMutation() {
         state.includeVideoTimestamp &&
         videoTimestampSeconds != null &&
         subject.type === 'post' &&
-        labeler.creator.did === api.moderation.did
+        labeler.creator.did === MOD_PROXY_DID
           ? {videoTimestampSeconds}
           : undefined
 
@@ -153,8 +160,8 @@ export function useSubmitReportMutation() {
         })
       } else {
         /*
-         * Reports go to the labeler the user selected rather than Bluesky's, so
-         * the proxy target is built per call from that labeler's creator did.
+         * Reports go to sunaba's Ozone, whose proxy target is fixed in
+         * `MOD_PROXY_SERVICE`.
          *
          * We never read the response, so skip parsing and validating it. Some
          * third-party labelers return report ids outside JS's safe integer
@@ -166,7 +173,7 @@ export function useSubmitReportMutation() {
           ? firstPartyClient
           : thirdPartyClient
         await client.call(com.atproto.moderation.createReport, report, {
-          service: `${labeler.creator.did}#atproto_labeler`,
+          service: MOD_PROXY_SERVICE,
           validateResponse: false,
           strictResponseProcessing: false,
         })

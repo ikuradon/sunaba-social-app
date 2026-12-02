@@ -272,9 +272,12 @@ export const CHAT_PROXY_SERVICE: Service = `${CHAT_PROXY_DID}#bsky_chat`
  */
 export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID}#atproto_labeler`
 
-/** Bluesky's own moderation service, which may be overridden for local Ozone. */
+/**
+ * The build's own moderation service ({@link MOD_PROXY_DID}), the one that
+ * gets the first-party proxy client. In a sunaba build that is sunaba's Ozone.
+ */
 export function isBlueskyModerationService(did: string) {
-  return did === (MOD_PROXY_DID || api.moderation.did)
+  return did === MOD_PROXY_DID
 }
 
 /**

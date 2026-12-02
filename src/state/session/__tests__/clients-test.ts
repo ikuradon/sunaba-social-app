@@ -19,6 +19,7 @@ jest.mock('jwt-decode', () => ({
 }))
 
 import {BLUESKY_PROXY_HEADER, CHAT_PROXY_SERVICE} from '#/lib/constants'
+import {MOD_PROXY_DID} from '#/env'
 import {app, chat, com} from '#/lexicons'
 import {configureGlobalAppLabelers} from '../additional-moderation-authorities'
 import {
@@ -173,7 +174,7 @@ describe('buildAppviewClient', () => {
      * account subscription that also listed the same DID would produce a second,
      * non-redacting entry, which is what `applyLabelersToClient` filters against.
      */
-    configureGlobalAppLabelers(['did:plc:global-labeler'])
+    configureGlobalAppLabelers([MOD_PROXY_DID])
     const client = buildAppviewClient(makeSession(fetchMock))
 
     await client.call(app.bsky.actor.getProfile, {actor: HANDLE})
@@ -184,8 +185,8 @@ describe('buildAppviewClient', () => {
     const entries = labelers!
       .split(',')
       .map(l => l.trim())
-      .filter(l => l.includes('did:plc:global-labeler'))
-    expect(entries).toEqual(['did:plc:global-labeler;redact'])
+      .filter(l => l.includes(MOD_PROXY_DID))
+    expect(entries).toEqual([`${MOD_PROXY_DID};redact`])
   })
 
   it('sends the session access token', async () => {
@@ -231,7 +232,7 @@ describe('buildPdsClient', () => {
      * reach the account host itself rather than being proxied onward, and it is
      * not an appview read, so it carries no moderation authorities either.
      */
-    configureGlobalAppLabelers(['did:plc:global-labeler'])
+    configureGlobalAppLabelers([MOD_PROXY_DID])
 
     await buildPdsClient(makeSession(fetchMock)).call(
       com.atproto.server.getSession,
@@ -292,7 +293,7 @@ describe('buildChatClient', () => {
 
   it('emits a global app labeler once, redacted', async () => {
     const client = buildChatClient(makeSession(fetchMock))
-    configureGlobalAppLabelers(['did:plc:global-labeler'])
+    configureGlobalAppLabelers([MOD_PROXY_DID])
 
     await client.call(chat.bsky.convo.listConvos, {}).catch(() => {})
 
@@ -302,8 +303,8 @@ describe('buildChatClient', () => {
     const entries = labelers!
       .split(',')
       .map(l => l.trim())
-      .filter(l => l.includes('did:plc:global-labeler'))
-    expect(entries).toEqual(['did:plc:global-labeler;redact'])
+      .filter(l => l.includes(MOD_PROXY_DID))
+    expect(entries).toEqual([`${MOD_PROXY_DID};redact`])
   })
 
   it('emits an account subscription exactly once', async () => {
