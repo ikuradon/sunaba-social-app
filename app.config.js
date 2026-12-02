@@ -24,28 +24,27 @@ module.exports = function (_config) {
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
 
+  /*
+   * The app and account-host origins. They default to production and are
+   * overridden at build time, see `src/env/sunaba.ts` and `docs/sunaba-build.md`.
+   */
+  const APP_HOST = new URL(
+    process.env.EXPO_PUBLIC_APP_URL || 'https://sunaba.network',
+  ).host
+  const SERVICE_HOST = new URL(
+    process.env.EXPO_PUBLIC_SERVICE_URL || 'https://sunaba.io',
+  ).host
+
   const ASSOCIATED_DOMAINS = [
-    'applinks:bsky.app',
-    'applinks:staging.bsky.app',
-    'appclips:bsky.app',
-    'appclips:go.bsky.app', // Allows App Clip to work when scanning QR codes
-    // Password AutoFill offers credentials saved for either site (bsky.social
-    // is the account host). Both serve a matching apple-app-site-association.
-    'webcredentials:bsky.app',
-    'webcredentials:bsky.social',
+    `applinks:${APP_HOST}`,
+    `appclips:${APP_HOST}`,
+    // Password AutoFill offers credentials saved for either site (the service
+    // host is the account host). Both serve a matching apple-app-site-association.
+    `webcredentials:${APP_HOST}`,
+    `webcredentials:${SERVICE_HOST}`,
     // When testing local services, enter an ngrok (et al) domain here. It must use a standard HTTP/HTTPS port.
     ...(IS_DEV || IS_TESTFLIGHT ? [] : []),
   ]
-
-  /*
-   * EXPO_PUBLIC_ENV is also an EAS environment secret, which wins over a build
-   * profile's env, so profiles opt out of OTA updates with their own flag. A
-   * dev client with updates on rejects unsigned manifests from a local Metro.
-   */
-  const UPDATES_ENABLED =
-    (IS_TESTFLIGHT || IS_PRODUCTION) && !process.env.DISABLE_UPDATES
-
-  const USE_SENTRY = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
   /**
    * Apps the share sheet can detect, generated from the share platform
@@ -63,16 +62,15 @@ module.exports = function (_config) {
   return {
     expo: {
       version: VERSION,
-      name: 'Bluesky',
-      slug: 'bluesky',
-      scheme: 'bluesky',
-      owner: 'blueskysocial',
+      name: 'sunaba',
+      slug: 'sunaba',
+      scheme: 'sunaba',
       runtimeVersion: {
         policy: 'appVersion',
       },
       icon: './assets/app-icons/ios_icon_default_next.png',
       userInterfaceStyle: 'automatic',
-      primaryColor: '#006AFF',
+      primaryColor: '#D9822B',
       ios: {
         supportsTablet: true,
         bundleIdentifier: 'xyz.blueskyweb.app',
@@ -99,7 +97,7 @@ module.exports = function (_config) {
             'Used to save images to your library.',
           NSPhotoLibraryUsageDescription:
             'Used for profile pictures, posts, and other kinds of content',
-          CFBundleSpokenName: 'Blue Sky',
+          CFBundleSpokenName: 'sunaba',
           CFBundleLocalizations: [
             'en',
             'an',
@@ -210,7 +208,7 @@ module.exports = function (_config) {
         adaptiveIcon: {
           foregroundImage: './assets/icon-android-foreground.png',
           monochromeImage: './assets/icon-android-monochrome.png',
-          backgroundColor: '#006AFF',
+          backgroundColor: '#FBF6EC',
         },
         googleServicesFile: './google-services.json',
         package: 'xyz.blueskyweb.app',
@@ -222,7 +220,7 @@ module.exports = function (_config) {
             data: [
               {
                 scheme: 'https',
-                host: 'bsky.app',
+                host: APP_HOST,
               },
               ...(IS_DEV
                 ? [
@@ -242,18 +240,11 @@ module.exports = function (_config) {
         favicon: './assets/favicon.png',
       },
       updates: {
-        url: 'https://updates.bsky.app/manifest',
-        enabled: UPDATES_ENABLED,
-        fallbackToCacheTimeout: 30000,
-        codeSigningCertificate: UPDATES_ENABLED
-          ? './code-signing/certificate.pem'
-          : undefined,
-        codeSigningMetadata: UPDATES_ENABLED
-          ? {
-              keyid: 'main',
-              alg: 'rsa-v1_5-sha256',
-            }
-          : undefined,
+        /*
+         * Bluesky's OTA update server is not used, and sunaba has no signing
+         * key, so there is no update URL and updates stay off.
+         */
+        enabled: false,
         checkAutomatically: 'NEVER',
       },
       plugins: [
@@ -370,32 +361,6 @@ module.exports = function (_config) {
          */
         './plugins/withAndroidStylesSystemBarsPlugin.js',
         ['expo-navigation-bar', {enforceContrast: false}],
-        /*
-         * Expo runs Gradle mods in reverse registration order. Keep Bitdrift
-         * before Sentry so its plugins block is prepended after Sentry's apply
-         * statement and remains at the top, as required by Gradle.
-         */
-        [
-          '@bitdrift/react-native',
-          {
-            networkInstrumentation: true,
-          },
-        ],
-        ...(USE_SENTRY
-          ? [
-              /** @type {[string, any]} */ ([
-                '@sentry/react-native/expo',
-                {
-                  organization: 'blueskyweb',
-                  project: 'app',
-                  url: 'https://sentry.io',
-                  experimental_android: {
-                    enableAndroidGradlePlugin: true,
-                  },
-                },
-              ]),
-            ]
-          : []),
         [
           'expo-build-properties',
           {
@@ -425,7 +390,7 @@ module.exports = function (_config) {
           'expo-notifications',
           {
             icon: './assets/icon-android-notification.png',
-            color: '#1185fe',
+            color: '#D9822B',
             sounds: PLATFORM === 'ios' ? ['assets/dm.aiff'] : ['assets/dm.mp3'],
           },
         ],
@@ -485,22 +450,22 @@ module.exports = function (_config) {
           {
             ios: {
               enableFullScreenImage_legacy: true, // iOS only
-              backgroundColor: '#006AFF', // primary_500
+              backgroundColor: '#FBF6EC', // primary_500
               image: './assets/splash/splash.png',
               resizeMode: 'cover',
               dark: {
                 enableFullScreenImage_legacy: true, // iOS only
-                backgroundColor: '#002861', // primary_900
+                backgroundColor: '#1E1913',
                 image: './assets/splash/splash-dark.png',
                 resizeMode: 'cover',
               },
             },
             android: {
-              backgroundColor: '#006AFF', // primary_500
+              backgroundColor: '#FBF6EC', // primary_500
               image: './assets/splash/android-splash-logo-white.png',
               imageWidth: 102, // even division of 306px
               dark: {
-                backgroundColor: '#002861', // primary_900
+                backgroundColor: '#1E1913',
                 image: './assets/splash/android-splash-logo-white.png',
                 imageWidth: 102,
               },

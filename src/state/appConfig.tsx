@@ -29,6 +29,8 @@ export const DEFAULT_APP_CONFIG_RESPONSE: AppConfigResponse = {
 let fetchAppConfigPromise: Promise<AppConfigResponse> | undefined
 
 async function fetchAppConfig(): Promise<AppConfigResponse | null> {
+  /* The app-config worker is Bluesky's; without a URL there is nothing to fetch. */
+  if (!APP_CONFIG_URL) return DEFAULT_APP_CONFIG_RESPONSE
   try {
     if (!fetchAppConfigPromise) {
       fetchAppConfigPromise = (async () => {
