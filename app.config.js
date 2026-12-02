@@ -52,12 +52,12 @@ module.exports = function (_config) {
    */
   const SHARE_PLATFORM_QUERIES = getNativeQueries()
 
-  const IOS_ICON_FILE =
-    PLATFORM === 'web' // web build doesn't like .icon files
-      ? './assets/app-icons/ios_icon_default_next.png'
-      : IS_TESTFLIGHT
-        ? './assets/app-icons/ios_icon_testflight.icon'
-        : './assets/app-icons/ios_icon_default.icon'
+  /*
+   * The generated sunaba icon for every build. The Icon Composer files
+   * (ios_icon_default.icon, ios_icon_testflight.icon) still draw Bluesky's
+   * butterfly and are not used.
+   */
+  const IOS_ICON_FILE = './assets/app-icons/ios_icon_default_next.png'
 
   return {
     expo: {
@@ -208,7 +208,7 @@ module.exports = function (_config) {
         adaptiveIcon: {
           foregroundImage: './assets/icon-android-foreground.png',
           monochromeImage: './assets/icon-android-monochrome.png',
-          backgroundColor: '#FBF6EC',
+          backgroundColor: '#D9822B',
         },
         googleServicesFile: './google-services.json',
         package: 'xyz.blueskyweb.app',

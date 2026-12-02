@@ -2,6 +2,8 @@ import {useCallback, useImperativeHandle, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {DEFAULT_SERVICE} from '#/lib/constants'
+import {toNiceHostingUrl} from '#/lib/strings/url-helpers'
 import * as persisted from '#/state/persisted'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Admonition} from '#/components/Admonition'
@@ -107,6 +109,7 @@ function DialogInner({
   const control = Dialog.useDialogContext()
   const {t: l} = useLingui()
   const t = useTheme()
+  const defaultHost = toNiceHostingUrl(DEFAULT_SERVICE)
   const [customAddress, setCustomAddress] = useState(initialCustomAddress)
   const [pdsAddressHistory, setPdsAddressHistory] = useState<string[]>(
     persisted.get('pdsAddressHistory') || [],
@@ -181,8 +184,8 @@ function DialogInner({
               {isEmail ? (
                 <Trans>
                   Your hosting provider can’t be detected from an email address,
-                  so the default Bluesky service will be used. Enter your
-                  username instead, or set your provider manually.
+                  so the default service ({defaultHost}) will be used. Enter
+                  your username instead, or set your provider manually.
                 </Trans>
               ) : (
                 <Trans>
@@ -234,7 +237,7 @@ function DialogInner({
             nativeID="dialog-description"
             style={[t.atoms.text_contrast_medium, a.text_sm, a.leading_snug]}>
             <Trans>
-              Bluesky is an open network where you can choose your hosting
+              This is an open network where you can choose your hosting
               provider. If you're a developer, you can host your own server.
             </Trans>{' '}
             <InlineLinkText
