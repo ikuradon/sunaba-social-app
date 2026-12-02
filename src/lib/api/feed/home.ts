@@ -2,6 +2,7 @@ import {type Client} from '@atproto/lex'
 import {type AtUriString} from '@atproto/syntax'
 
 import {PROD_DEFAULT_FEED} from '#/lib/constants'
+import {FEATURES} from '#/env'
 import {type app} from '#/lexicons'
 import {CustomFeedAPI} from './custom'
 import {FollowingFeedAPI} from './following'
@@ -93,7 +94,7 @@ export class HomeFeedAPI implements FeedAPI {
       const res = await this.following.fetch({cursor, limit})
       returnCursor = res.cursor
       posts = posts.concat(res.feed)
-      if (!returnCursor) {
+      if (!returnCursor && FEATURES.discoverFallback) {
         cursor = ''
         posts.push(FALLBACK_MARKER_POST)
         this.usingDiscover = true

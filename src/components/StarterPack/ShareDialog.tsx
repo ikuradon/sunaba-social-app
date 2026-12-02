@@ -67,7 +67,7 @@ function ShareDialogInner({
   const saveImageToAlbum = useSaveImageToMediaLibrary()
 
   const onSave = async () => {
-    await saveImageToAlbum(imageUrl)
+    if (imageUrl) await saveImageToAlbum(imageUrl)
   }
 
   return (
@@ -90,18 +90,20 @@ function ShareDialogInner({
                 </Trans>
               </Text>
             </View>
-            <Image
-              source={{uri: imageUrl}}
-              style={[
-                a.rounded_sm,
-                a.aspect_card,
-                {
-                  transform: [{scale: gtMobile ? 0.85 : 1}],
-                  marginTop: gtMobile ? -20 : 0,
-                },
-              ]}
-              accessibilityIgnoresInvertColors={true}
-            />
+            {imageUrl ? (
+              <Image
+                source={{uri: imageUrl}}
+                style={[
+                  a.rounded_sm,
+                  a.aspect_card,
+                  {
+                    transform: [{scale: gtMobile ? 0.85 : 1}],
+                    marginTop: gtMobile ? -20 : 0,
+                  },
+                ]}
+                accessibilityIgnoresInvertColors={true}
+              />
+            ) : null}
             <View
               style={[
                 a.gap_md,
@@ -140,7 +142,7 @@ function ShareDialogInner({
                   <Trans>Share QR code</Trans>
                 </ButtonText>
               </Button>
-              {IS_NATIVE && (
+              {IS_NATIVE && imageUrl && (
                 <Button
                   label={_(msg`Save image`)}
                   color="secondary"

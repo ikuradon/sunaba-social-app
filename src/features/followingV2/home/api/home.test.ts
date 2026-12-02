@@ -1,5 +1,6 @@
 import {type Client} from '@atproto/lex'
 
+import {FEATURES} from '#/env'
 import {app} from '#/lexicons'
 import {FALLBACK_MARKER_POST, HomeFeedAPI} from './home'
 
@@ -58,8 +59,26 @@ function bounds(params: {cursor?: string; since?: string}) {
 
 describe('HomeFeedAPI', () => {
   const dev = __DEV__
+  const initial = FEATURES.discoverFallback
+  beforeEach(() => {
+    // sunaba turns the fallback off; the upstream behavior is tested with it on
+    FEATURES.discoverFallback = true
+  })
   afterEach(() => {
     setDev(dev)
+    FEATURES.discoverFallback = initial
+  })
+
+  it('with the fallback off, Following with one page of posts ends there', async () => {
+    FEATURES.discoverFallback = false
+    setDev(false)
+    const {api, requested} = createHomeApi()
+
+    const res = await api.fetch({cursor: undefined, limit: 30})
+
+    expect(res).toEqual({feed: [post('timeline-undefined')]})
+    // no Discover request, so nothing that could fail the Following page
+    expect(requested()).toEqual(['timeline undefined'])
   })
 
   it('reads Following while it has more', async () => {

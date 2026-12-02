@@ -73,7 +73,6 @@ import {useShellLayout} from '#/state/shell/shell-layout'
 import {useCloseAllActiveElements} from '#/state/util'
 import {CommunityGuidelinesScreen} from '#/view/screens/CommunityGuidelines'
 import {CopyrightPolicyScreen} from '#/view/screens/CopyrightPolicy'
-import {DebugModScreen} from '#/view/screens/DebugMod'
 import {FeedsScreen} from '#/view/screens/Feeds'
 import {ListsScreen} from '#/view/screens/Lists'
 import {ModerationBlockedAccounts} from '#/view/screens/ModerationBlockedAccounts'
@@ -83,7 +82,6 @@ import {NotFoundScreen} from '#/view/screens/NotFound'
 import {PostThreadScreen} from '#/view/screens/PostThread'
 import {PrivacyPolicyScreen} from '#/view/screens/PrivacyPolicy'
 import {ProfileScreen} from '#/view/screens/Profile'
-import {StorybookScreen} from '#/view/screens/Storybook'
 import {SupportScreen} from '#/view/screens/Support'
 import {TermsOfServiceScreen} from '#/view/screens/TermsOfService'
 import {BottomBar} from '#/view/shell/bottom-bar/BottomBar'
@@ -358,16 +356,33 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => ProfileLabelerLikedByScreen}
         options={{title: title(msg`Liked by`)}}
       />
-      <Stack.Screen
-        name="Debug"
-        getComponent={() => StorybookScreen}
-        options={{title: title(msg`Storybook`), requireAuth: true}}
-      />
-      <Stack.Screen
-        name="DebugMod"
-        getComponent={() => DebugModScreen}
-        options={{title: title(msg`Moderation states`), requireAuth: true}}
-      />
+      {/*
+       * Developer pages (component gallery with sample links to Bluesky, and
+       * moderation fixtures). Not part of a release build: `__DEV__` is
+       * inlined as false, so neither the route nor the screens are bundled.
+       */}
+      {__DEV__ && (
+        <>
+          <Stack.Screen
+            name="Debug"
+            getComponent={() =>
+              (
+                require('#/view/screens/Storybook') as typeof import('#/view/screens/Storybook')
+              ).StorybookScreen
+            }
+            options={{title: title(msg`Storybook`), requireAuth: true}}
+          />
+          <Stack.Screen
+            name="DebugMod"
+            getComponent={() =>
+              (
+                require('#/view/screens/DebugMod') as typeof import('#/view/screens/DebugMod')
+              ).DebugModScreen
+            }
+            options={{title: title(msg`Moderation states`), requireAuth: true}}
+          />
+        </>
+      )}
       <Stack.Screen
         name="InviteScanner"
         getComponent={() => InviteScannerScreen}

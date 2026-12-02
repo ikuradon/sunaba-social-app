@@ -1,6 +1,5 @@
 import {useCallback, useState} from 'react'
 import {View} from 'react-native'
-import {TID} from '@atproto/common-web'
 import {type Un$Typed} from '@atproto/lex'
 import {type AtUriString, toDatetimeString} from '@atproto/syntax'
 import {overwriteSavedFeeds, setInterestsPref, upsertProfile} from '@bsky/sdk'
@@ -10,13 +9,8 @@ import {Trans} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {uploadBlob} from '#/lib/api'
-import {
-  BSKY_APP_ACCOUNT_DID,
-  DISCOVER_SAVED_FEED,
-  TIMELINE_SAVED_FEED,
-  VIDEO_SAVED_FEED,
-} from '#/lib/constants'
 import {useRequestNotificationsPermission} from '#/lib/notifications/notifications'
+import {getInitialSavedFeeds} from '#/lib/saved-feeds'
 import {logger} from '#/logger'
 import {useSetHasCheckedForStarterPack} from '#/state/preferences/used-starter-packs'
 import {getAllListMembers} from '#/state/queries/list-members'
@@ -98,10 +92,7 @@ export function StepFinished() {
      * Hoisted above the `try`: React Compiler cannot lower these inside one, and
      * `listItems` is already settled by the earlier try/catch.
      */
-    const followDids = [
-      BSKY_APP_ACCOUNT_DID,
-      ...(listItems?.map(i => i.subject.did) ?? []),
-    ]
+    const followDids = listItems?.map(i => i.subject.did) ?? []
     const starterPackRef = starterPack
       ? {uri: starterPack.uri, cid: starterPack.cid}
       : undefined
@@ -116,33 +107,7 @@ export function StepFinished() {
           // Interests need to get saved first, then we can write the feeds to prefs
           await pdsClient.call(setInterestsPref, {tags: selectedInterests})
 
-          // Default feeds that every user should have pinned when landing in the app
-          const feedsToSave: app.bsky.actor.defs.SavedFeed[] = [
-            {
-              ...DISCOVER_SAVED_FEED,
-              id: TID.nextStr(),
-            },
-            {
-              ...TIMELINE_SAVED_FEED,
-              id: TID.nextStr(),
-            },
-            {
-              ...VIDEO_SAVED_FEED,
-              id: TID.nextStr(),
-            },
-          ]
-
-          // Any Starter Pack feeds will be pinned _after_ the defaults
-          if (starterPack && starterPack.feeds?.length) {
-            feedsToSave.push(
-              ...starterPack.feeds.map(f => ({
-                type: 'feed' as const,
-                value: f.uri,
-                pinned: true,
-                id: TID.nextStr(),
-              })),
-            )
-          }
+          const feedsToSave = getInitialSavedFeeds(starterPack)
 
           await pdsClient.call(overwriteSavedFeeds, feedsToSave)
         })(),

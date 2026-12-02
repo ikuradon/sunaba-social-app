@@ -1,14 +1,20 @@
 import {Dimensions} from 'react-native'
 
-import {IS_WEB} from '#/env'
+import {
+  APP_URL,
+  FEATURES,
+  GIF_KLIPY_PROXY_HOST,
+  GIF_TENOR_PROXY_HOST,
+  IS_WEB,
+} from '#/env'
 
 const IFRAME_HOST = IS_WEB
   ? window.location.host === 'localhost:8100'
     ? 'http://localhost:8100'
-    : 'https://bsky.app'
+    : APP_URL
   : __DEV__ && !process.env.JEST_WORKER_ID
     ? 'http://localhost:8100'
-    : 'https://bsky.app'
+    : APP_URL
 
 export const embedPlayerSources = [
   'youtube',
@@ -346,7 +352,10 @@ export function parseEmbedPlayerFromUrl(
     }
   }
 
-  if (urlp.hostname === 'giphy.com' || urlp.hostname === 'www.giphy.com') {
+  if (
+    FEATURES.gif &&
+    (urlp.hostname === 'giphy.com' || urlp.hostname === 'www.giphy.com')
+  ) {
     const [__, gifs, nameAndId] = urlp.pathname.split('/')
 
     /*
@@ -373,7 +382,7 @@ export function parseEmbedPlayerFromUrl(
 
   // There are five possible hostnames that also can be giphy urls: media.giphy.com and media0-4.giphy.com
   // These can include (presumably) a tracking id in the path name, so we have to check for that as well
-  if (giphyRegex.test(urlp.hostname)) {
+  if (FEATURES.gif && giphyRegex.test(urlp.hostname)) {
     // We can link directly to the gif, if its a proper link
     const [__, media, trackingOrId, idOrFilename, filename] =
       urlp.pathname.split('/')
@@ -403,7 +412,10 @@ export function parseEmbedPlayerFromUrl(
 
   // Finally, we should see if it is a link to i.giphy.com. These links don't necessarily end in .gif but can also
   // be .webp
-  if (urlp.hostname === 'i.giphy.com' || urlp.hostname === 'www.i.giphy.com') {
+  if (
+    FEATURES.gif &&
+    (urlp.hostname === 'i.giphy.com' || urlp.hostname === 'www.i.giphy.com')
+  ) {
     const [__, mediaOrFilename, filename] = urlp.pathname.split('/')
 
     if (mediaOrFilename === 'media' && filename) {
@@ -647,7 +659,10 @@ export function getGifDims(
 }
 
 export function getGiphyMetaUri(url: URL) {
-  if (giphyRegex.test(url.hostname) || url.hostname === 'i.giphy.com') {
+  if (
+    FEATURES.gif &&
+    (giphyRegex.test(url.hostname) || url.hostname === 'i.giphy.com')
+  ) {
     const params = parseEmbedPlayerFromUrl(url.toString())
     if (params && params.type === 'giphy_gif') {
       return params.metaUri
@@ -663,7 +678,11 @@ export function parseTenorGif(urlp: URL):
       playerSources?: ReadonlyArray<{src: string; type: string}>
       dimensions: {height: number; width: number}
     } {
-  if (urlp.hostname !== 'media.tenor.com') {
+  if (
+    !FEATURES.gif ||
+    !GIF_TENOR_PROXY_HOST ||
+    urlp.hostname !== 'media.tenor.com'
+  ) {
     return {success: false}
   }
 
@@ -703,8 +722,8 @@ export function parseTenorGif(urlp: URL):
     // Tenor encodes the format in the ID prefix: AAAP3 = webm, AAAP1 = mp4.
     // Provide both as <source> tags so the browser picks via canPlayType
     // instead of relying on user-agent sniffing.
-    const webmUrl = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP3')}/${filename.replace('.gif', '.webm')}`
-    const mp4Url = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP1')}/${filename.replace('.gif', '.mp4')}`
+    const webmUrl = `https://${GIF_TENOR_PROXY_HOST}/${id.replace('AAAAC', 'AAAP3')}/${filename.replace('.gif', '.webm')}`
+    const mp4Url = `https://${GIF_TENOR_PROXY_HOST}/${id.replace('AAAAC', 'AAAP1')}/${filename.replace('.gif', '.mp4')}`
     return {
       success: true,
       playerUri: mp4Url,
@@ -718,7 +737,7 @@ export function parseTenorGif(urlp: URL):
 
   return {
     success: true,
-    playerUri: `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAAM')}/${filename}`,
+    playerUri: `https://${GIF_TENOR_PROXY_HOST}/${id.replace('AAAAC', 'AAAAM')}/${filename}`,
     dimensions,
   }
 }
@@ -740,7 +759,11 @@ export function parseKlipyGif(urlp: URL):
       playerSources?: ReadonlyArray<{src: string; type: string}>
       dimensions: {height: number; width: number}
     } {
-  if (urlp.hostname !== 'static.klipy.com') {
+  if (
+    !FEATURES.gif ||
+    !GIF_KLIPY_PROXY_HOST ||
+    urlp.hostname !== 'static.klipy.com'
+  ) {
     return {success: false}
   }
 
@@ -774,7 +797,7 @@ export function parseKlipyGif(urlp: URL):
   const mp4Slug = urlp.searchParams.get('mp4')
 
   const playerUrl = new URL(urlp.href)
-  playerUrl.hostname = 'k.gifs.bsky.app'
+  playerUrl.hostname = GIF_KLIPY_PROXY_HOST
 
   // Strip all metadata params — only the path matters for the CDN
   playerUrl.searchParams.delete('hh')
