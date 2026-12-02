@@ -1,12 +1,12 @@
 import {applicationId} from 'expo-application'
 
 import {type ParsedReportSubject} from '#/components/moderation/ReportDialog/types'
-import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
+import {APP_URL, IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
 import {com, tools} from '#/lexicons'
 
-export const DMCA_LINK = 'https://bsky.social/about/support/copyright'
-export const SUPPORT_PAGE = 'https://bsky.social/about/support'
-export const NCII_FORM = 'https://forms.bsky.app/f/ncii'
+/** sunaba has no legal or NCII intake pages yet, see `urls` in `#/lib/constants`. */
+export const DMCA_LINK = APP_URL
+export const SUPPORT_PAGE = APP_URL
 
 /**
  * Identifies this client as the source of a report.

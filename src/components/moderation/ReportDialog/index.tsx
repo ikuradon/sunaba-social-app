@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react'
 import {Pressable, type ScrollView, View} from 'react-native'
-import {api} from '@bsky/sdk'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {wait} from '#/lib/async/wait'
@@ -31,28 +30,24 @@ import {
   CheckThick_Stroke2_Corner0_Rounded as CheckIcon,
 } from '#/components/icons/Check'
 import {PaperPlane_Stroke2_Corner0_Rounded as PaperPlaneIcon} from '#/components/icons/PaperPlane'
-import {SquareArrowTopRight_Stroke2_Corner0_Rounded as SquareArrowTopRightIcon} from '#/components/icons/Square'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/TimesLarge'
-import {createStaticClick, InlineLinkText, Link} from '#/components/Link'
+import {createStaticClick, InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, MOD_PROXY_DID} from '#/env'
 import {type app} from '#/lexicons'
 import {useSubmitReportMutation} from './action'
 import {
   BSKY_LABELER_ONLY_REPORT_REASONS,
   BSKY_LABELER_ONLY_SUBJECT_TYPES,
-  NCII_FORM,
   NEW_TO_OLD_REASONS_MAP,
-  SUPPORT_PAGE,
 } from './const'
 import {useCopyForSubject} from './copy'
 import {classifyReportError} from './errors'
 import {useReportDialogMetadataContext} from './ReportDialogMetadataContext'
 import {
-  getNciiQualificationOutcome,
   initialState,
   type NciiQualification as NciiQualificationState,
   reducer,
@@ -170,7 +165,6 @@ function Inner(
 ) {
   const ax = useAnalytics()
   const logger = ax.logger.useChild(ax.logger.Context.ReportDialog)
-  const t = useTheme()
   const {t: l} = useLingui()
   const ref = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const {
@@ -236,7 +230,7 @@ function Inner(
       .filter(l => {
         if (!state.selectedOption) return false
         if (isBskyOnlyReason || isBskyOnlySubject) {
-          return l.creator.did === api.moderation.did
+          return l.creator.did === MOD_PROXY_DID
         }
         const supportedReasonTypes: string[] | undefined = l.reasonTypes
         if (supportedReasonTypes === undefined) return true
@@ -424,39 +418,6 @@ function Inner(
                       }}
                     />
                   ))}
-
-                  {['post', 'account'].includes(props.subject.type) && (
-                    <Link
-                      to={SUPPORT_PAGE}
-                      label={l`Need to report a copyright violation, legal request, or regulatory compliance issue?`}>
-                      {({hovered, pressed}) => (
-                        <View
-                          style={[
-                            a.flex_row,
-                            a.align_center,
-                            a.w_full,
-                            a.px_md,
-                            a.py_sm,
-                            a.rounded_sm,
-                            a.border,
-                            hovered || pressed
-                              ? [t.atoms.border_contrast_high]
-                              : [t.atoms.border_contrast_low],
-                          ]}>
-                          <Text style={[a.flex_1, a.italic, a.leading_snug]}>
-                            <Trans>
-                              Need to report a copyright violation, legal
-                              request, or regulatory compliance issue?
-                            </Trans>
-                          </Text>
-                          <SquareArrowTopRightIcon
-                            size="sm"
-                            fill={t.atoms.text.color}
-                          />
-                        </View>
-                      )}
-                    </Link>
-                  )}
                 </View>
               )}
             </>
@@ -660,7 +621,7 @@ function Inner(
               </View>
 
               {videoTimestampSeconds !== undefined &&
-                state.selectedLabeler?.creator.did === api.moderation.did && (
+                state.selectedLabeler?.creator.did === MOD_PROXY_DID && (
                   <IncludeVideoTimestampToggle
                     seconds={videoTimestampSeconds}
                     selected={state.includeVideoTimestamp}
@@ -941,9 +902,7 @@ function NciiQualification({
   ncii: NciiQualificationState
   dispatch: React.Dispatch<ReportAction>
 }) {
-  const t = useTheme()
   const {t: l} = useLingui()
-  const outcome = getNciiQualificationOutcome(ncii)
   return (
     <View style={[a.gap_md]}>
       <YesNoQuestion
@@ -958,39 +917,6 @@ function NciiQualification({
           })
         }}
       />
-      {outcome === 'externalForm' && (
-        <Link
-          to={NCII_FORM}
-          label={l({
-            message:
-              'Submit your report through the Report non-consensual intimate imagery (NCII) form',
-            context: 'english-only-resource',
-          })}>
-          {({hovered, pressed}) => (
-            <View
-              style={[
-                a.flex_row,
-                a.align_center,
-                a.w_full,
-                a.px_md,
-                a.py_sm,
-                a.rounded_sm,
-                a.border,
-                hovered || pressed
-                  ? [t.atoms.border_contrast_high]
-                  : [t.atoms.border_contrast_low],
-              ]}>
-              <Text style={[a.flex_1, a.italic, a.leading_snug]}>
-                <Trans context="english-only-resource">
-                  Please submit your report through the Report non-consensual
-                  intimate imagery (NCII) form.
-                </Trans>
-              </Text>
-              <SquareArrowTopRightIcon size="sm" fill={t.atoms.text.color} />
-            </View>
-          )}
-        </Link>
-      )}
     </View>
   )
 }

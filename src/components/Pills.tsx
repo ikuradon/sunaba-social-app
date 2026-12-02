@@ -1,6 +1,5 @@
 import {useMemo} from 'react'
 import {View} from 'react-native'
-import {api} from '@bsky/sdk'
 import {type ModerationCause} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -14,6 +13,7 @@ import {
   useModerationDetailsDialogControl,
 } from '#/components/moderation/ModerationDetailsDialog'
 import {Text} from '#/components/Typography'
+import {MOD_PROXY_DID} from '#/env'
 
 export type AppModerationCause =
   | ModerationCause
@@ -67,7 +67,7 @@ export function Label({
   const desc = useModerationCauseDescription(cause)
   const isLabeler = Boolean(desc.sourceType && desc.sourceDid)
   const isBlueskyLabel =
-    desc.sourceType === 'labeler' && desc.sourceDid === api.moderation.did
+    desc.sourceType === 'labeler' && desc.sourceDid === MOD_PROXY_DID
   const avi = size === 'lg' ? 16 : 12
 
   return (

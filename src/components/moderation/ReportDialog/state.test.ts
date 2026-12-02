@@ -29,8 +29,8 @@ describe('getNciiQualificationOutcome', () => {
     expect(getNciiQualificationOutcome({})).toBe('pending')
   })
 
-  it('directs the depicted person to the external form', () => {
-    expect(getNciiQualificationOutcome({isDepicted: true})).toBe('externalForm')
+  it('lets the depicted person submit in-app too', () => {
+    expect(getNciiQualificationOutcome({isDepicted: true})).toBe('inApp')
   })
 
   it('directs everyone else to in-app submission', () => {
@@ -54,15 +54,15 @@ describe('reducer NCII qualification', () => {
     expect(state.ncii).toBeUndefined()
   })
 
-  it('holds at step 2 for the depicted person (external form)', () => {
+  it('advances for the depicted person: there is no external form', () => {
     let state = selectNciiOption()
     state = reducer(state, {
       type: 'answerNciiQuestion',
       question: 'isDepicted',
       answer: true,
     })
-    expect(getNciiQualificationOutcome(state.ncii)).toBe('externalForm')
-    expect(state.activeStepIndex1).toBe(2)
+    expect(getNciiQualificationOutcome(state.ncii)).toBe('inApp')
+    expect(state.activeStepIndex1).toBe(3)
   })
 
   it('advances to step 3 when not the depicted person', () => {

@@ -2,6 +2,8 @@ import {type ReactNode} from 'react'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {act, renderHook, waitFor} from '@testing-library/react-native'
 
+import {MOD_PROXY_SERVICE} from '#/lib/constants'
+import {MOD_PROXY_DID} from '#/env'
 import {com, tools} from '#/lexicons'
 import {useSubmitReportMutation} from './action'
 import {initialState, type ReportState} from './state'
@@ -17,7 +19,7 @@ jest.mock('#/state/session', () => ({
   useAppviewClient: () => ({call: mockCall}),
 }))
 
-const labelerDid = 'did:plc:labeler'
+const labelerDid = MOD_PROXY_DID
 const state = {
   ...initialState,
   selectedOption: {
@@ -61,7 +63,7 @@ describe('useSubmitReportMutation', () => {
   })
 
   it.each(subjects)(
-    'submits %s as a strongRef to the labeler',
+    'submits %s as a strongRef to sunaba Ozone',
     async (_n, subject) => {
       const queryClient = new QueryClient()
       const {result} = renderHook(() => useSubmitReportMutation(), {
@@ -93,8 +95,63 @@ describe('useSubmitReportMutation', () => {
             cid: ref.cid,
           },
         },
-        expect.objectContaining({service: `${labelerDid}#atproto_labeler`}),
+        expect.objectContaining({service: MOD_PROXY_SERVICE}),
       )
+    },
+  )
+  it("sends atproto-proxy to the build's Ozone and nothing else", async () => {
+    expect(MOD_PROXY_SERVICE).toBe(`${MOD_PROXY_DID}#atproto_labeler`)
+    const queryClient = new QueryClient()
+    const {result} = renderHook(() => useSubmitReportMutation(), {
+      wrapper: ({children}: {children: ReactNode}) => (
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      ),
+    })
+    await act(async () => {
+      await result.current.mutateAsync({
+        subject: {type: 'record', ...ref},
+        state,
+      })
+    })
+    expect(
+      (mockCall.mock.calls as [unknown, unknown, {service?: string}][])[0][2]
+        .service,
+    ).toBe(`${MOD_PROXY_DID}#atproto_labeler`)
+  })
+
+  it.each([
+    'did:plc:ar7c4by46qjdydhdevvrndac',
+    'did:plc:thirdpartylabeler234567abcd',
+  ])(
+    'refuses to send when the selected service is %s (e.g. restored from an old cache)',
+    async did => {
+      const queryClient = new QueryClient()
+      const {result} = renderHook(() => useSubmitReportMutation(), {
+        wrapper: ({children}: {children: ReactNode}) => (
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        ),
+      })
+      const other = {
+        ...state,
+        selectedLabeler: {
+          creator: {did, handle: 'other.test'},
+          reasonTypes: [],
+        },
+      } as unknown as ReportState
+
+      await act(async () => {
+        await expect(
+          result.current.mutateAsync({
+            subject: {type: 'record', ...ref},
+            state: other,
+          }),
+        ).rejects.toThrow()
+      })
+      expect(mockCall).not.toHaveBeenCalled()
     },
   )
 })

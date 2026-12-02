@@ -47,7 +47,7 @@ import {GlobalLabelPreference} from '#/components/moderation/LabelPreference'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
-import {IS_IOS} from '#/env'
+import {APP_HOST, APP_URL, IS_IOS} from '#/env'
 
 function ErrorState({error}: {error: string}) {
   const t = useTheme()
@@ -465,14 +465,14 @@ export function ModerationScreenInner({
                     <Trans>
                       Adult content can only be enabled via the Web at{' '}
                       <InlineLinkText
-                        label={l`The Bluesky web application`}
+                        label={l`The sunaba web application`}
                         to=""
                         onPress={evt => {
                           evt.preventDefault()
-                          void Linking.openURL('https://bsky.app/')
+                          void Linking.openURL(APP_URL)
                           return false
                         }}>
-                        bsky.app
+                        {APP_HOST}
                       </InlineLinkText>
                       .
                     </Trans>
