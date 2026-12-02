@@ -1,0 +1,11 @@
+# Strings a local bundle must contain (@OZONE_DID@ is filled from --ozone-did). The chat entries are the DM service as the local build disables it (docs/sunaba-build.md): an address that does not exist, so that nothing leaves the local network.
+https://pds.sunaba.test
+https://api.sunaba.test
+did:web:api.sunaba.test
+https://plc.sunaba.test
+https://app.sunaba.test
+https://embed.sunaba.test
+https://cdn.sunaba.test
+did:web:chat.disabled.sunaba.test
+https://chat.disabled.sunaba.test
+@OZONE_DID@

@@ -320,6 +320,7 @@ jobs:
     needs: fingerprint-native
     runs-on: ubuntu-latest
     if: >-
+      github.repository == 'bluesky-social/social-app' &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.type != 'Bot' &&

@@ -1,0 +1,21 @@
+# Paths the source scan skips. A hit under one of these is counted, never failed.
+src/locale/*	translations: message catalogues carry the upstream wording of every string, not behaviour
+src/lexicons/*	generated lexicon code; the hits are doc comments quoted from the lexicon files
+*/__tests__/*	tests (assert on fixtures, run under jest only)
+*.test.ts	tests
+*.test.tsx	tests
+*-test.ts	tests
+*_test.go	Go tests
+*/__fixtures__/*	test fixtures
+*/__mocks__/*	test mocks
+*/testdata/*	Go test data
+src/view/screens/Storybook/*	developer component gallery with sample links. Its route is registered only when __DEV__ is true (src/Navigation.tsx), so a release bundle holds neither the route nor these files; the bundle scan proves that (a hit there fails)
+modules/*/ios/*	native-only code (Swift), not part of the web artifact; listed as not done in the report
+modules/*/android/*	native-only code (Kotlin, resources), not part of the web artifact; listed as not done in the report
+modules/BlueskyClip/*	iOS App Clip, native-only; listed as not done in the report
+modules/*.md	documentation
+modules/*/*.md	documentation
+bskyweb/cmd/embedr/*	separate embed service (Dockerfile.embedr), not part of this image
+bskyweb/cmd/bskyweb/testdata/*	Go test data
+bskyweb/static/_expo/*	build output copied in by post-web-build.js; scanned as a bundle (--bundle), not as source
+bskyweb/static/assets/*	build output (fonts, images) copied in by post-web-build.js; scanned as a bundle

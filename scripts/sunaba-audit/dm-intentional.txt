@@ -1,0 +1,6 @@
+# scope (source|bundle)	path (source: exact; bundle: glob relative to the bundle)	token (the whole string around bsky.chat)	reason
+# The DM (chat) service stays on Bluesky's api.bsky.chat in production builds, by decision. These are the only strings that contain bsky.chat, and the only places. A local build overrides both with EXPO_PUBLIC_CHAT_PROXY_DID / EXPO_PUBLIC_CHAT_URL and must have none (checked in the bundle scan). Any other string with bsky.chat fails, e.g. a different path on that host or a different DID.
+source	src/env/sunaba.ts	did:web:api.bsky.chat	chat service DID, the atproto-proxy target for chat.bsky.* calls
+source	src/env/sunaba.ts	https://api.bsky.chat	chat service origin, used for unauthenticated invite-link reads
+bundle	_expo/static/js/web/index-*.js	did:web:api.bsky.chat	chat service DID in the app bundle
+bundle	_expo/static/js/web/index-*.js	https://api.bsky.chat	chat service origin in the app bundle

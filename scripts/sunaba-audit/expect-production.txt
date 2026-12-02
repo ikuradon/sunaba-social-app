@@ -1,0 +1,8 @@
+# Strings a production bundle must contain.
+https://sunaba.io
+https://api.sunaba.network
+did:web:api.sunaba.network
+did:plc:hjhlwomi2kwyrss5w5i5l7xq
+https://sunaba.network
+https://embed.sunaba.network
+https://cdn.sunaba.network

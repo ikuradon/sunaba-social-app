@@ -1,0 +1,13 @@
+# Keep the build context small and stop a developer's local checkout from
+# leaking into the image. A clean CI checkout has none of these, so this does
+# not change what upstream builds.
+.git
+**/node_modules
+dist
+.expo
+.env
+.env.*
+coverage
+ios
+android
+.sunaba-tmp

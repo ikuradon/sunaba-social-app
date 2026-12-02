@@ -85,6 +85,8 @@ func serve(cctx *cli.Context) error {
 	staticCDNHost := cctx.String("static-cdn-host")
 	staticCDNHost = strings.TrimSuffix(staticCDNHost, "/")
 	canonicalInstance := cctx.Bool("bsky-canonical-instance")
+	appOrigin = strings.TrimSuffix(cctx.String("app-origin"), "/")
+	embedOrigin = strings.TrimSuffix(cctx.String("embed-origin"), "/")
 	robotsDisallowAll := cctx.Bool("robots-disallow-all")
 	appVersion := cctx.String("bsky-app-version")
 	appStaticsBucket := cctx.String("bsky-app-statics-bucket")
@@ -179,7 +181,9 @@ func serve(cctx *cli.Context) error {
 			},
 		},
 	}
-	if cctx.Bool("feature-gate-bootstrap") {
+	// GrowthBook is not used by sunaba. The gates are only bootstrapped when a
+	// host and key are both given explicitly.
+	if cctx.Bool("feature-gate-bootstrap") && cctx.String("growthbook-api-host") != "" && cctx.String("growthbook-client-key") != "" {
 		server.featureGates = newFeatureGateCache(cctx.String("growthbook-api-host"), cctx.String("growthbook-client-key"))
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
@@ -230,7 +234,7 @@ func serve(cctx *cli.Context) error {
 			return id, nil
 		},
 		DenyHandler: func(c echo.Context, identifier string, err error) error {
-			return c.String(http.StatusTooManyRequests, "Your request has been rate limited. Please try again later. Contact security@bsky.app if you believe this was a mistake.\n")
+			return c.String(http.StatusTooManyRequests, "Your request has been rate limited. Please try again later.\n")
 		},
 	}))
 
@@ -283,7 +287,7 @@ func serve(cctx *cli.Context) error {
 	}()
 	staticHandler := http.FileServer(http.FS(staticRoot))
 
-	// enable some special endpoints for the "canonical" deployment (bsky.app). not having these enabled should *not* impact regular operation
+	// enable some special endpoints for the "canonical" deployment (the production sunaba.network). not having these enabled should *not* impact regular operation
 	if canonicalInstance {
 		e.GET("/ips-v4", echo.WrapHandler(staticHandler))
 		e.GET("/ips-v6", echo.WrapHandler(staticHandler))
@@ -299,6 +303,12 @@ func serve(cctx *cli.Context) error {
 
 	// default to permissive, but Disallow all if flag set
 	e.GET("/robots.txt", robotsHandler(staticRoot, robotsDisallowAll))
+
+	// Liveness probe for the container, see docs/sunaba-build.md. It touches
+	// nothing outside this process.
+	e.GET("/_health", func(c echo.Context) error {
+		return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
+	})
 
 	e.GET("/iframe/*", echo.WrapHandler(staticHandler))
 	e.GET("/static/*", echo.WrapHandler(http.StripPrefix("/static/", staticHandler)), func(next echo.HandlerFunc) echo.HandlerFunc {
@@ -380,7 +390,8 @@ func serve(cctx *cli.Context) error {
 	e.GET("/messages/:conversation/requests", server.WebGenericNoindex)
 
 	// profile endpoints; only first populates info
-	e.GET("/profile/:handleOrDID", server.WebProfile, server.AppQrStoreRedirect)
+	// (AppQrStoreRedirect is not wired up: sunaba has no store listing)
+	e.GET("/profile/:handleOrDID", server.WebProfile)
 	e.GET("/profile/:handleOrDID/follows", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/followers", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/known-followers", server.WebGeneric)
@@ -394,7 +405,7 @@ func serve(cctx *cli.Context) error {
 	e.GET("/profile/:ident/rss", server.WebProfileRSS)
 
 	// post endpoints; only first populates info
-	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost, server.AppQrStoreRedirect)
+	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost)
 	e.GET("/profile/:handleOrDID/post/:rkey/liked-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/reposted-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/quotes", server.WebGeneric)
@@ -556,15 +567,7 @@ func isIOSUA(ua string) bool {
 
 // Handler for redirecting to the download page.
 func (srv *Server) Download(c echo.Context) error {
-	ua := c.Request().UserAgent()
-	if isAndroidUA(ua) {
-		return c.Redirect(http.StatusFound, "https://play.google.com/store/apps/details?id=xyz.blueskyweb.app")
-	}
-
-	if isIOSUA(ua) {
-		return c.Redirect(http.StatusFound, "https://apps.apple.com/tr/app/bluesky-social/id6444370199")
-	}
-
+	// sunaba has no store listing, so every client lands on the web app.
 	return c.Redirect(http.StatusFound, "/")
 }
 

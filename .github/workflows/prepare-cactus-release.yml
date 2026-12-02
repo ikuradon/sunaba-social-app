@@ -25,6 +25,7 @@ permissions:
 
 jobs:
   prepare:
+    if: github.repository == 'bluesky-social/social-app'
     runs-on: ubuntu-latest
     steps:
       # Temporary until fixed runner images roll out:

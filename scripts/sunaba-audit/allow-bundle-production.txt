@@ -1,0 +1,2 @@
+# label	path glob (relative to the bundle)	literal	needle	reason
+plc-direct	_expo/static/js/web/index-*.js	plc.directory	*	production PLC default (src/env/sunaba.ts); a non-production build sets EXPO_PUBLIC_PLC_URL and does not contain it
