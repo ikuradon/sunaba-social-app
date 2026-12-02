@@ -21,6 +21,7 @@ import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {APP_HOST} from '#/env'
 
 const SCAN_FRAME_SIZE = 333
 const SCAN_FRAME_RADIUS = 16
@@ -46,9 +47,12 @@ export function InviteScannerScreen() {
       const url = result.data?.trim()
       if (!url) return
 
-      // Match bsky.app/profile/{handle} URLs (with or without https://).
+      // Match <app host>/profile/{handle} URLs (with or without https://).
       const profileMatch = url.match(
-        /^(?:https?:\/\/)?bsky\.app\/profile\/([^/?#]+)/i,
+        new RegExp(
+          `^(?:https?:\\/\\/)?${APP_HOST.replace(/\./g, '\\.')}\\/profile\\/([^/?#]+)`,
+          'i',
+        ),
       )
       if (!profileMatch) {
         ax.metric('invite:scanner:scanned', {result: 'invalidQr'})
@@ -148,7 +152,7 @@ export function InviteScannerScreen() {
           marginTop: -SCAN_FRAME_SIZE / 2,
           marginLeft: -SCAN_FRAME_SIZE / 2,
           borderWidth: 2,
-          borderColor: '#006aff',
+          borderColor: '#D9822B',
           borderRadius: SCAN_FRAME_RADIUS,
         }}
         pointerEvents="none"

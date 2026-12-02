@@ -6,7 +6,10 @@ import {BSKY_FEED_OWNER_DIDS, DISCOVER_FEED_URI} from '#/lib/constants'
 import {type UsePreferencesQueryResponse} from '#/state/queries/preferences'
 import {device} from '#/storage'
 
-jest.mock('#/env', () => ({IS_WEB: false}))
+jest.mock('#/env', () => ({
+  IS_WEB: false,
+  DEFAULT_FEEDS_DID: 'did:web:feeds.test',
+}))
 jest.mock('#/storage', () => ({device: {get: jest.fn()}}))
 
 import {

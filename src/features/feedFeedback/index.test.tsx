@@ -2,6 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
 import {
+  BSKY_FEEDGEN_DIDS,
   DISCOVER_FEED_URI,
   PROD_DEFAULT_FEED,
   STAGING_DEFAULT_FEED,
@@ -55,10 +56,12 @@ jest.mock('#/state/queries/feed', () => ({
   isFeedSourceFeedInfo: (feed: {type: string}) => feed.type === 'feed',
 }))
 
+/** A feed generator service that gets the first-party client. */
+const FIRST_PARTY_FEEDGEN_DID = BSKY_FEEDGEN_DIDS[0]
 const POST_URI = 'at://did:plc:author/app.bsky.feed.post/1'
 const THIRD_PARTY_FEED_URI = 'at://did:plc:someone/app.bsky.feed.generator/cats'
 
-const discover = feed(DISCOVER_FEED_URI, 'did:web:recs.bsky.app')
+const discover = feed(DISCOVER_FEED_URI, FIRST_PARTY_FEEDGEN_DID)
 const thirdParty = {
   ...feed(THIRD_PARTY_FEED_URI, 'did:web:cats.test'),
   acceptsInteractions: true,
@@ -247,7 +250,7 @@ describe('useFeedFeedbackCore', () => {
   it('sends publication clicks and unspecced feedback to the first-party publication feed', () => {
     const publications = feed(
       PROD_DEFAULT_FEED('atmosphere-publications'),
-      'did:web:discover.bsky.app',
+      FIRST_PARTY_FEEDGEN_DID,
     )
     const {result} = renderHook(() =>
       useFeedFeedbackCore({
@@ -289,11 +292,11 @@ describe('useFeedFeedbackCore', () => {
 
   const TRENDING_FEED = `at://${TRENDING_DID}/app.bsky.feed.generator/topic`
   it.each([
-    ['trending', TRENDING_FEED, 'did:web:recs.bsky.app', 'firstParty'],
+    ['trending', TRENDING_FEED, FIRST_PARTY_FEEDGEN_DID, 'firstParty'],
     [
       'staging discover',
       STAGING_DEFAULT_FEED('whats-hot'),
-      'did:web:discover.bsky.app',
+      FIRST_PARTY_FEEDGEN_DID,
       'firstParty',
     ],
     [

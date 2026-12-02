@@ -1,7 +1,7 @@
 /**
  * URL helpers for the logged-out "get the app" QR card.
  *
- * The QR payload is the canonical bsky.app URL of the page being viewed, so a
+ * The QR payload is the canonical app URL of the page being viewed, so a
  * phone with the app installed opens it in-app via universal/app links. A
  * phone without it requests the URL from bskyweb, which sees the `ref` param
  * and redirects to the phone's app store (see `AppQrStoreRedirect` in
@@ -10,6 +10,8 @@
  *
  * Kept dependency-free so its unit tests stay fast.
  */
+
+import {APP_URL} from '#/env/sunaba'
 
 const APP_QR_REF = 'web_qr'
 
@@ -43,7 +45,7 @@ export function getAppQrUrl(context: AppQrContext): string {
     context.type === 'post'
       ? `/profile/${context.name}/post/${context.rkey}`
       : `/profile/${context.name}`
-  return `https://bsky.app${path}?ref=${APP_QR_REF}`
+  return `${APP_URL}${path}?ref=${APP_QR_REF}`
 }
 
 /**

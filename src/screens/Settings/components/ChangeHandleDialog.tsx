@@ -45,6 +45,7 @@ import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useSimpleVerificationState} from '#/components/verification'
+import {SERVICE_URL} from '#/env'
 import {type com} from '#/lexicons'
 import {CopyButton} from './CopyButton'
 
@@ -273,19 +274,7 @@ function ProvidedHandlePage({
           <Text style={[a.leading_snug]}>
             <Trans>
               If you have your own domain, you can use that as your handle. This
-              lets you self-verify your identity.{' '}
-              <InlineLinkText
-                label={_(
-                  msg({
-                    message: `Learn more`,
-                    context: `english-only-resource`,
-                  }),
-                )}
-                to="https://bsky.social/about/blog/4-28-2023-domain-handle-tutorial"
-                style={[a.font_semi_bold]}
-                disableMismatchWarning>
-                Learn more here.
-              </InlineLinkText>
+              lets you self-verify your identity.
             </Trans>
           </Text>
           <Button
@@ -526,7 +515,7 @@ function OwnHandlePage({goToServiceHandle}: {goToServiceHandle: () => void}) {
         </Animated.View>
       )}
       <Animated.View layout={native(LinearTransition)}>
-        {currentAccount?.handle?.endsWith('.bsky.social') && (
+        {currentAccount?.handle?.endsWith(`.${new URL(SERVICE_URL).host}`) && (
           <Admonition type="info" style={[a.mb_md]}>
             <Trans>
               Your current handle{' '}

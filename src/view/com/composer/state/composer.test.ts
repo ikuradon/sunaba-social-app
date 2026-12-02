@@ -1,3 +1,4 @@
+import {APP_URL} from '#/env'
 import {composerReducer, createComposerState, type PostAction} from './composer'
 
 jest.mock('#/state/gallery', () => ({
@@ -96,7 +97,7 @@ describe('composerReducer', () => {
       let state = updatePost(createState(), {type: 'poll_add'})
       state = updatePost(state, {
         type: 'embed_add_uri',
-        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
+        uri: `${APP_URL}/profile/bob.test/post/3kquote`,
       })
 
       expect(state.thread.posts[0].poll).toBeDefined()
@@ -104,11 +105,10 @@ describe('composerReducer', () => {
     })
 
     it.each([
-      'https://bsky.app/profile/bob.test/feed/hot',
-      'https://bsky.app/profile/bob.test/lists/3klist',
-      'https://bsky.app/starter-pack/bob.test/3kpack',
-      'https://bsky.app/start/bob.test/3kpack',
-      'https://go.bsky.app/AbCdEf',
+      `${APP_URL}/profile/bob.test/feed/hot`,
+      `${APP_URL}/profile/bob.test/lists/3klist`,
+      `${APP_URL}/starter-pack/bob.test/3kpack`,
+      `${APP_URL}/start/bob.test/3kpack`,
     ] as const)(
       'ignores a record link added while a poll is attached: %s',
       uri => {
@@ -123,7 +123,7 @@ describe('composerReducer', () => {
     it('does not add a poll to a post with a feed card', () => {
       let state = updatePost(createState(), {
         type: 'embed_add_uri',
-        uri: 'https://bsky.app/profile/bob.test/feed/hot',
+        uri: `${APP_URL}/profile/bob.test/feed/hot`,
       })
       state = updatePost(state, {type: 'poll_add'})
 
@@ -133,7 +133,7 @@ describe('composerReducer', () => {
     it('does not add a poll to a post with a quote', () => {
       let state = updatePost(createState(), {
         type: 'embed_add_uri',
-        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
+        uri: `${APP_URL}/profile/bob.test/post/3kquote`,
       })
       state = updatePost(state, {type: 'poll_add'})
 
@@ -166,13 +166,13 @@ describe('createComposerState', () => {
 
     expect(state.thread.posts[0].embed.quote).toEqual({
       type: 'link',
-      uri: 'https://bsky.app/profile/did:plc:alice/post/3kquote',
+      uri: 'https://sunaba.network/profile/did:plc:alice/post/3kquote',
     })
   })
 
   it('prefers initQuoteUri over a post link in initText', () => {
     const state = createComposerState({
-      initText: 'look https://bsky.app/profile/bob.test/post/3kother',
+      initText: 'look https://sunaba.network/profile/bob.test/post/3kother',
       initMention: undefined,
       initImageUris: undefined,
       initQuoteUri: quoteUri,
@@ -180,7 +180,7 @@ describe('createComposerState', () => {
     })
 
     expect(state.thread.posts[0].embed.quote?.uri).toBe(
-      'https://bsky.app/profile/did:plc:alice/post/3kquote',
+      'https://sunaba.network/profile/did:plc:alice/post/3kquote',
     )
   })
 })
