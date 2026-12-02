@@ -3,6 +3,7 @@ import {Trans} from '@lingui/react/macro'
 
 import {usePalette} from '#/lib/hooks/usePalette'
 import {InfoCircleIcon} from '#/lib/icons'
+import {DEFAULT_FEEDS_DID} from '#/env'
 import {TextLink} from '../util/Link'
 import {Text} from '../util/text/Text'
 
@@ -30,7 +31,7 @@ export function DiscoverFallbackHeader() {
             We ran out of posts from your follows. Here's the latest from{' '}
             <TextLink
               type="md-medium"
-              href="/profile/bsky.app/feed/whats-hot"
+              href={`/profile/${DEFAULT_FEEDS_DID}/feed/whats-hot`}
               text="Discover"
               style={pal.link}
             />

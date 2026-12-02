@@ -44,7 +44,14 @@ import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_ANDROID, IS_IOS, IS_IPAD, IS_LIQUID_GLASS, IS_NATIVE} from '#/env'
+import {
+  FEATURES,
+  IS_ANDROID,
+  IS_IOS,
+  IS_IPAD,
+  IS_LIQUID_GLASS,
+  IS_NATIVE,
+} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {EditInteractionSettingsBtn} from './EditInteractionSettingsBtn'
@@ -424,7 +431,7 @@ function Inner({
                 onSelectAssets={() => {}}
               />
               <OpenCameraBtn disabled onAdd={() => {}} />
-              <SelectGifBtn disabled onSelectGif={() => {}} />
+              {FEATURES.gif && <SelectGifBtn disabled onSelectGif={() => {}} />}
             </View>
             <View style={[a.flex_row, a.align_center]}>
               <PostLanguageSelect

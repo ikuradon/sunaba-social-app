@@ -9,6 +9,10 @@ jest.mock('#/env', () => ({
   get IS_WEB_SAFARI() {
     return env.IS_WEB_SAFARI
   },
+  // GIFs are off in this build; turn them on to test the source order
+  FEATURES: {gif: true},
+  GIF_TENOR_PROXY_HOST: 'tenor-proxy.example.com',
+  GIF_KLIPY_PROXY_HOST: 'klipy-proxy.example.com',
 }))
 
 import {

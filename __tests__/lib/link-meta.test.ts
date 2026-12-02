@@ -1,3 +1,9 @@
+let mockLinkMetaProxy = 'https://linkmeta.test/v1/extract?url='
+jest.mock('#/lib/constants', () => ({
+  ...jest.requireActual<typeof import('#/lib/constants')>('#/lib/constants'),
+  LINK_META_PROXY: () => mockLinkMetaProxy,
+}))
+
 import {
   getLikelyType,
   getLinkMeta,
@@ -19,8 +25,26 @@ describe('getLikelyType', () => {
 describe('getLinkMeta', () => {
   const originalFetch = global.fetch
 
+  beforeEach(() => {
+    mockLinkMetaProxy = 'https://linkmeta.test/v1/extract?url='
+  })
+
   afterEach(() => {
     global.fetch = originalFetch
+  })
+
+  it('sends nothing anywhere when no link-card service is configured', async () => {
+    mockLinkMetaProxy = ''
+    const fetchMock = jest.fn()
+    global.fetch = fetchMock
+
+    const output = await getLinkMeta('https://example.com/some/page')
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(output).toMatchObject({
+      url: 'https://example.com/some/page',
+      error: expect.any(String),
+    })
   })
 
   it('fetches metadata for stream.place routes that look like files', async () => {
@@ -38,6 +62,10 @@ describe('getLinkMeta', () => {
     const output = await getLinkMeta('https://stream.place/atproto.com')
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://linkmeta.test/v1/extract?url=https%3A%2F%2Fstream.place%2Fatproto.com',
+      expect.anything(),
+    )
     expect(output).toMatchObject({
       description: 'AT Protocol livestreams',
       image: 'https://stream.place/thumbnail.jpg',

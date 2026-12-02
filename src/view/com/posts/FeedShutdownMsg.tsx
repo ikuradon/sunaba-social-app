@@ -18,6 +18,7 @@ import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {DEFAULT_FEEDS_DID} from '#/env'
 
 export function FeedShutdownMsg({feedUri}: {feedUri: string}) {
   const t = useTheme()
@@ -105,7 +106,7 @@ export function FeedShutdownMsg({feedUri}: {feedUri: string}) {
           This feed is no longer online. We are showing{' '}
           <InlineLinkText
             label={_(msg`The Discover feed`)}
-            to="/profile/bsky.app/feed/whats-hot"
+            to={`/profile/${DEFAULT_FEEDS_DID}/feed/whats-hot`}
             style={[a.text_md]}>
             Discover
           </InlineLinkText>{' '}

@@ -12,8 +12,8 @@ export function SubjectPreview() {
   const {i18n} = useLingui()
 
   // TODO These are placeholder values. -dsb
-  const handle = '@deleteme01.bsky.social'
-  const post = '@deleteme01.bsky.social lorem ipsum dolor sit amet…'
+  const handle = '@deleteme01.sunaba.io'
+  const post = '@deleteme01.sunaba.io lorem ipsum dolor sit amet…'
 
   return (
     <View

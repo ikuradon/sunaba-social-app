@@ -23,6 +23,7 @@ import {
   RQKEY_ROOT,
 } from '#/state/queries/post-feed'
 import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
+import {FEATURES} from '#/env'
 import {FALLBACK_MARKER_POST} from '#/features/followingV2/home/api/home'
 import {
   LIST_REST_QUIET_MS,
@@ -283,8 +284,12 @@ beforeAll(() => {
 const dev = __DEV__
 const appState = AppState.currentState
 
+const initialDiscoverFallback = FEATURES.discoverFallback
+
 beforeEach(() => {
   jest.clearAllMocks()
+  // sunaba turns the fallback off; the upstream behavior is tested with it on
+  FEATURES.discoverFallback = true
   mockModerationOpts = MODERATION_OPTS
   mockPreferences = {savedFeeds: [], interests: {tags: []}}
   pageCounts = {timeline: 3, discover: 3, custom: 3}
@@ -292,6 +297,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setDev(dev)
+  FEATURES.discoverFallback = initialDiscoverFallback
   AppState.currentState = appState
 })
 
@@ -511,6 +517,20 @@ describe('Home feed', () => {
       'discover',
       'discover',
     ])
+  })
+
+  it('with the Discover fallback off, Following with one page ends there', async () => {
+    setDev(false)
+    FEATURES.discoverFallback = false
+    pinFollowingFirst()
+    pageCounts.timeline = 1
+    const {hook, data} = await renderFeed('following')
+
+    // no Discover request, so nothing that could fail the page of Following posts
+    expect(requested()).toEqual(['timeline undefined'])
+    expect(hook.result.current.query.hasNextPage).toBe(false)
+    expect(data().pages).toHaveLength(1)
+    expect(data().pages[0].source).toBeUndefined()
   })
 
   it('starts again from Following on refetch', async () => {

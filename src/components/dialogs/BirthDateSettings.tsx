@@ -21,7 +21,6 @@ import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {DateField} from '#/components/forms/DateField'
-import {SimpleInlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Span, Text} from '#/components/Typography'
 import {IS_IOS, IS_WEB} from '#/env'
@@ -174,15 +173,7 @@ function BirthdayInner({
       )}
       {isUnder13 && (
         <Admonition type="error">
-          <Trans>
-            You must be at least 13 years old to use Bluesky. Read our{' '}
-            <SimpleInlineLinkText
-              to="https://bsky.social/about/support/tos"
-              label={l`Terms of Service`}>
-              Terms of Service
-            </SimpleInlineLinkText>{' '}
-            for more information.
-          </Trans>
+          <Trans>You must be at least 13 years old to use sunaba.</Trans>
         </Admonition>
       )}
       {errorMessage ? (

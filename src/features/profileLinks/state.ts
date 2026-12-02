@@ -211,12 +211,14 @@ export function useUploadLinkIcon() {
   return async (
     url: string,
   ): Promise<{icon: BlobRef; previewUrl: string} | undefined> => {
+    const faviconProxy = LINK_FAVICON_PROXY()
+    if (!faviconProxy) return undefined
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), FAVICON_TIMEOUT)
     let icon: Blob
     try {
       const res = await fetch(
-        `${LINK_FAVICON_PROXY()}${encodeURIComponent(url)}&fresh=true`,
+        `${faviconProxy}${encodeURIComponent(url)}&fresh=true`,
         {signal: controller.signal, cache: 'no-store'},
       )
       if (!res.ok || res.headers.get('content-type') !== 'image/png') {

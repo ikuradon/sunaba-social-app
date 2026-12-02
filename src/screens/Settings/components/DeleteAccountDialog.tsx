@@ -334,13 +334,8 @@ function DeleteAccountDialogInner({
                 <Span style={[a.font_semi_bold, t.atoms.text]}>
                   {currentHandle}
                 </Span>{' '}
-                and all associated data. Note that this will affect any other{' '}
-                <SimpleInlineLinkText
-                  to="https://bsky.social/about/faq"
-                  label={_(msg`AT Protocol FAQ`)}>
-                  AT Protocol
-                </SimpleInlineLinkText>{' '}
-                services you use with this account.
+                and all associated data. Note that this will affect any other AT
+                Protocol services you use with this account.
               </Trans>
             </Prompt.DescriptionText>
           </Prompt.Content>

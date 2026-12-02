@@ -40,6 +40,7 @@ import {hasReachedPageFillLimit, useAutoPagination} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
+import {FEATURES} from '#/env'
 import {CustomFeedAPI} from '#/features/followingV2/home/api/custom'
 import {FollowingFeedAPI} from '#/features/followingV2/home/api/following'
 import {HomeFeedAPI} from '#/features/followingV2/home/api/home'
@@ -422,7 +423,8 @@ export function usePostFeedFetcher(feedDesc: FeedDescriptor) {
     preferences?.savedFeeds?.findIndex(
       f => f.pinned && f.value === 'following',
     ) ?? -1
-  const enableFollowingToDiscoverFallback = followingPinnedIndex === 0
+  const enableFollowingToDiscoverFallback =
+    FEATURES.discoverFallback && followingPinnedIndex === 0
   const {hasSession} = useSession()
   const client = useAppviewClient()
 
