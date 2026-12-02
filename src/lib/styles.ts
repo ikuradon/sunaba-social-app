@@ -23,7 +23,7 @@ export const colors = {
   blue0: '#bfe1ff',
   blue1: '#8bc7fd',
   blue2: '#52acfe',
-  blue3: '#0085ff',
+  blue3: '#D9822B',
   blue4: '#0062bd',
   blue5: '#034581',
   blue6: '#012561',
