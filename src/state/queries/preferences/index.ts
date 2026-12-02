@@ -39,6 +39,7 @@ import {
 } from '#/state/queries/preferences/types'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useChatClient, usePdsClient} from '#/state/session'
+import {filterModerationPrefsLabelers} from '#/state/session/additional-moderation-authorities'
 import {applyLabelersToClient, saveLabelers} from '#/state/session/moderation'
 import {useAgeAssurance} from '#/ageAssurance'
 import {makeAgeRestrictedModerationPrefs} from '#/ageAssurance/util'
@@ -52,7 +53,7 @@ export * from '#/state/queries/preferences/types'
 export const preferencesQueryKey = createQueryKey(
   'getPreferences',
   {},
-  {persistedVersion: 1},
+  {persistedVersion: 2},
 )
 
 export function usePreferencesQuery() {
@@ -71,7 +72,18 @@ export function usePreferencesQuery() {
       if (!client.did) {
         return DEFAULT_LOGGED_OUT_PREFERENCES
       } else {
-        const res = await client.call(getPreferences)
+        const raw = await client.call(getPreferences)
+
+        /*
+         * The saved subscriptions live on the PDS, so they can name labelers
+         * that sunaba does not allow, e.g. Bluesky's official one on an account
+         * that came from there. Drop them before they reach the cache, the
+         * request headers or the UI.
+         */
+        const res = {
+          ...raw,
+          moderationPrefs: filterModerationPrefsLabelers(raw.moderationPrefs),
+        }
 
         const labelerDids = res.moderationPrefs.labelers.map(l => l.did)
 

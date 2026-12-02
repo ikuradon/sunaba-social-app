@@ -1,0 +1,46 @@
+diff --git a/dist/api.js b/dist/api.js
+index 8e7101bb66682f19a8b474f38b521b586eadbe8c..9473c34c48e65c2ea266a0dcbeeeae50420f0d85 100644
+--- a/dist/api.js
++++ b/dist/api.js
+@@ -1,23 +1,31 @@
+ /**
+- * Addresses of Bluesky-operated services. `service` values are
++ * Addresses of the services this build talks to. `service` values are
+  * `did#service_id` references usable as the lex Client `service` option
+  * (the `atproto-proxy` header); `url*` values are direct HTTP origins.
++ *
++ * sunaba patch: the published package points these at Bluesky's own services
++ * (and at Bluesky's moderation labeler). They are sunaba's production values
++ * here. The app does not read them: it takes its addresses from
++ * `src/env/sunaba.ts` so each build can set its own. They are only here so a
++ * dependency that reads `api` can never fall back to a Bluesky address. The
++ * chat service has no address here at all (`.invalid` never resolves): the DM
++ * destination is set in `src/env/sunaba.ts`, see docs/sunaba-build.md.
+  */
+ export const api = /*#__PURE__*/ Object.freeze({
+     app: /*#__PURE__*/ Object.freeze({
+-        did: 'did:web:api.bsky.app',
+-        service: 'did:web:api.bsky.app#bsky_appview',
+-        url: 'https://api.bsky.app',
+-        urlPublic: 'https://public.api.bsky.app',
++        did: 'did:web:api.sunaba.network',
++        service: 'did:web:api.sunaba.network#bsky_appview',
++        url: 'https://api.sunaba.network',
++        urlPublic: 'https://api.sunaba.network',
+     }),
+     chat: /*#__PURE__*/ Object.freeze({
+-        did: 'did:web:api.bsky.chat',
+-        service: 'did:web:api.bsky.chat#bsky_chat',
+-        url: 'https://api.bsky.chat',
++        did: 'did:web:chat.sunaba.invalid',
++        service: 'did:web:chat.sunaba.invalid#bsky_chat',
++        url: 'https://chat.sunaba.invalid',
+     }),
+     moderation: /*#__PURE__*/ Object.freeze({
+-        did: 'did:plc:ar7c4by46qjdydhdevvrndac',
+-        service: 'did:plc:ar7c4by46qjdydhdevvrndac#atproto_labeler',
++        did: 'did:plc:hjhlwomi2kwyrss5w5i5l7xq',
++        service: 'did:plc:hjhlwomi2kwyrss5w5i5l7xq#atproto_labeler',
+     }),
+ });
+ //# sourceMappingURL=api.js.map

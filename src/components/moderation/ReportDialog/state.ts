@@ -31,16 +31,15 @@ export type ReportState = {
 }
 
 /**
- * Resolves the NCII qualifying question into an outcome. The depicted person
- * (or their authorized representative) is directed to the external NCII
- * report form; everyone else proceeds with the normal in-app submission.
+ * Resolves the NCII qualifying question into an outcome. Both answers proceed
+ * with in-app submission to sunaba's Ozone: Bluesky's external NCII form is not
+ * linked, and sunaba has no separate intake yet.
  */
 export function getNciiQualificationOutcome(
   ncii?: NciiQualification,
-): 'pending' | 'externalForm' | 'inApp' | undefined {
+): 'pending' | 'inApp' | undefined {
   if (!ncii) return undefined
-  if (ncii.isDepicted === true) return 'externalForm'
-  if (ncii.isDepicted === false) return 'inApp'
+  if (ncii.isDepicted === true || ncii.isDepicted === false) return 'inApp'
   return 'pending'
 }
 

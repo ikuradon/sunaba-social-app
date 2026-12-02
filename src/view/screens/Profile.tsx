@@ -31,6 +31,7 @@ import {resetProfilePostsQueries} from '#/state/queries/post-feed'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useResolveDidQuery} from '#/state/queries/resolve-uri'
 import {useAppviewClient, useSession} from '#/state/session'
+import {isAllowedLabeler} from '#/state/session/additional-moderation-authorities'
 import {ProfileFeedgens} from '#/view/com/feeds/ProfileFeedgens'
 import {ProfileLists} from '#/view/com/lists/ProfileLists'
 import {PagerWithHeader} from '#/view/com/pager/PagerWithHeader'
@@ -246,7 +247,8 @@ function ProfileScreenLoaded({
 
   const isMe = profile.did === currentAccount?.did
   const hasLabeler = !!profile.associated?.labeler
-  const showFiltersTab = hasLabeler
+  // other labelers' definitions are not fetched, so there is nothing to show
+  const showFiltersTab = hasLabeler && isAllowedLabeler(profile.did)
   const showPostsTab = true
   // Reply deep links must work without a session so crawlers can index reply-heavy profiles.
   const showRepliesTab = hasSession || tab === 'replies'
