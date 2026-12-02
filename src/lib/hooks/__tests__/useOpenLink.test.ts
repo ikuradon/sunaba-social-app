@@ -52,11 +52,12 @@ jest.mock('#/components/dialogs/Context', () => ({
 }))
 
 jest.mock('#/logger', () => ({logger: {error: jest.fn()}}))
-jest.mock('#/env', () => ({
-  get IS_NATIVE() {
-    return mockIsNative
-  },
-}))
+jest.mock('#/env', () =>
+  Object.defineProperties(
+    {...jest.requireActual<typeof import('#/env')>('#/env')},
+    {IS_NATIVE: {enumerable: true, get: () => mockIsNative}},
+  ),
+)
 
 const url = 'https://grain.social/profile/esb.lol/gallery/3mx3sn672gljc'
 
@@ -180,8 +181,8 @@ it.each([true, false])(
 )
 
 it.each([
-  'https://bsky.app/profile/esb.lol',
-  'https://bsky.app',
+  'https://sunaba.network/profile/esb.lol',
+  'https://sunaba.network',
   'mailto:hello@example.com',
 ])('does not attempt an app handoff for %s', async destination => {
   const openLink = renderOpenLink(true)

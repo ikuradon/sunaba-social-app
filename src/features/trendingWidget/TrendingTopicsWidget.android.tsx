@@ -51,7 +51,7 @@ function TrendingTopicsWidget(
   const secondaryTextColor = isDark ? '#AEBBC9' : '#536471'
   const borderColor = isDark ? '#2E4052' : '#E5E7EB'
   // Explore, tagged for `trendingWidget:explore:click` (see links.ts)
-  const rootDestination = 'https://bsky.app/search?ref_src=widget'
+  const rootDestination = `${process.env.EXPO_PUBLIC_APP_URL || 'https://sunaba.network'}/search?ref_src=widget`
 
   return (
     <Column
@@ -67,7 +67,7 @@ function TrendingTopicsWidget(
           modifiers={[fillMaxWidth(), padding(0, 0, 0, 6)]}>
           <Image
             source={{uri: 'notification_icon'}}
-            tint="#0085FF"
+            tint="#D9822B"
             modifiers={[size(16, 16)]}
           />
           <Spacer modifiers={[width(6)]} />
@@ -138,7 +138,7 @@ function TrendingTopicsWidget(
                 <Row
                   modifiers={[
                     cornerRadius(16),
-                    background('#0085FF'),
+                    background('#D9822B'),
                     padding(14, 7, 14, 7),
                   ]}>
                   <Text

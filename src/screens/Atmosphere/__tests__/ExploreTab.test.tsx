@@ -579,7 +579,7 @@ describe('Explore recommendation feedback', () => {
               viewContext: 'feed',
             })),
           },
-          {service: 'did:web:discover.bsky.app#bsky_fg'},
+          {service: 'did:web:feeds.sunaba.network#bsky_fg'},
         ]),
       )
     },
@@ -619,7 +619,7 @@ describe('Explore recommendation feedback', () => {
             },
           ],
         },
-        {service: 'did:web:discover.bsky.app#bsky_fg'},
+        {service: 'did:web:feeds.sunaba.network#bsky_fg'},
       )
       expect(DISCOVER_FEEDBACK.feedUri).toBe(
         PROD_DEFAULT_FEED('atmosphere-activity'),
@@ -696,7 +696,7 @@ describe('Explore recommendation feedback', () => {
             viewContext: 'feed',
           })),
         },
-        {service: 'did:web:discover.bsky.app#bsky_fg'},
+        {service: 'did:web:feeds.sunaba.network#bsky_fg'},
       ]),
     )
   })
@@ -742,7 +742,7 @@ describe('Explore recommendation feedback', () => {
             },
           ],
         },
-        {service: 'did:web:discover.bsky.app#bsky_fg'},
+        {service: 'did:web:feeds.sunaba.network#bsky_fg'},
       ]),
     )
   })

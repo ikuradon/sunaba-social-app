@@ -17,7 +17,7 @@ import {useTheme} from '#/alf'
 import {useDialogContext} from '#/components/Dialog'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {APP_HOST, IS_NATIVE} from '#/env'
 
 export function useOpenLink({
   preferNativeApp = false,
@@ -87,7 +87,7 @@ export function useOpenLink({
           if (
             (destination.protocol === 'https:' ||
               destination.protocol === 'http:') &&
-            destination.hostname !== 'bsky.app'
+            destination.hostname !== APP_HOST
           ) {
             void AppLink.tryOpen(url).then(opened => {
               if (!opened) openInBrowser()

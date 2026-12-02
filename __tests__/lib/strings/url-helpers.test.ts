@@ -33,42 +33,50 @@ describe('linkRequiresWarning', () => {
     ['http://site.pages', 'http://site.pages.dev', true],
     ['http://site.pages.dev', 'site.pages', true],
     ['http://site.pages', 'site.pages.dev', true],
-    ['http://bsky.app/profile/bob.test/post/3kbeuduu7m22v', 'my post', false],
-    ['https://bsky.app/profile/bob.test/post/3kbeuduu7m22v', 'my post', false],
-    ['http://bsky.app/', 'bluesky', false],
-    ['https://bsky.app/', 'bluesky', false],
     [
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
+      'my post',
       false,
     ],
     [
-      'https://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'https://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
+      'my post',
+      false,
+    ],
+    ['http://sunaba.network/', 'bluesky', false],
+    ['https://sunaba.network/', 'bluesky', false],
+    [
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
       false,
     ],
     [
-      'http://bsky.app/',
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'https://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
       false,
     ],
     [
-      'https://bsky.app/',
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'http://sunaba.network/',
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
       false,
     ],
     [
-      'http://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'https://sunaba.network/',
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
+      false,
+    ],
+    [
+      'http://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
       'https://google.com',
       true,
     ],
     [
-      'https://bsky.app/profile/bob.test/post/3kbeuduu7m22v',
+      'https://sunaba.network/profile/bob.test/post/3kbeuduu7m22v',
       'https://google.com',
       true,
     ],
-    ['http://bsky.app/', 'https://google.com', true],
-    ['https://bsky.app/', 'https://google.com', true],
+    ['http://sunaba.network/', 'https://google.com', true],
+    ['https://sunaba.network/', 'https://google.com', true],
 
     // case insensitive
     ['https://Example.com', 'example.com', false],
@@ -80,7 +88,11 @@ describe('linkRequiresWarning', () => {
     ['/profile', 'Username', false],
     ['#', 'Show More', false],
     ['https://docs.bsky.app', 'https://docs.bsky.app', false],
-    ['https://bsky.app/compose/intent?text=test', 'Compose a post', false],
+    [
+      'https://sunaba.network/compose/intent?text=test',
+      'Compose a post',
+      false,
+    ],
   ]
 
   it.each(cases)(
@@ -155,20 +167,21 @@ describe('isTrustedUrl', () => {
     ['/profile', true],
     ['/profile/', true],
     ['/profile/bob.test', true],
-    ['https://bsky.app', true],
-    ['https://bsky.app/', true],
-    ['https://bsky.app/profile/bob.test', true],
-    ['https://www.bsky.app', true],
-    ['https://www.bsky.app/', true],
-    ['https://docs.bsky.app', true],
-    ['https://bsky.social', true],
-    ['https://bsky.social/blog', true],
-    ['https://blueskyweb.xyz', true],
-    ['https://blueskyweb.zendesk.com', true],
-    ['http://bsky.app', true],
-    ['http://bsky.social', true],
-    ['http://blueskyweb.xyz', true],
-    ['http://blueskyweb.zendesk.com', true],
+    ['https://sunaba.network', true],
+    ['https://sunaba.network/', true],
+    ['https://sunaba.network/profile/bob.test', true],
+    ['https://www.sunaba.network', true],
+    ['https://www.sunaba.network/', true],
+    ['https://docs.sunaba.network', true],
+    ['https://sunaba.io', true],
+    ['https://sunaba.io/blog', true],
+    ['http://sunaba.network', true],
+    ['http://sunaba.io', true],
+    /* Bluesky's own sites are not trusted by this build. */
+    ['https://bsky.app', false],
+    ['https://bsky.social', false],
+    ['https://blueskyweb.xyz', false],
+    ['https://blueskyweb.zendesk.com', false],
     ['https://google.com', false],
     ['https://docs.google.com', false],
     ['https://google.com/#', false],
@@ -185,31 +198,31 @@ describe('getChatInviteCodeFromUrl', () => {
   type Case = [string, string | undefined]
 
   const cases: Case[] = [
-    ['https://bsky.app/chat/abcdefg', 'abcdefg'],
-    ['https://bsky.app/chat/abcdefghij', 'abcdefghij'],
+    ['https://sunaba.network/chat/abcdefg', 'abcdefg'],
+    ['https://sunaba.network/chat/abcdefghij', 'abcdefghij'],
     // http is not recognized as a bsky.app url
-    ['http://bsky.app/chat/abcdefg', undefined],
-    ['https://bsky.app/chat/abcdefg?utm=foo', 'abcdefg'],
-    ['https://bsky.app/chat/abcdefg#section', 'abcdefg'],
+    ['http://sunaba.network/chat/abcdefg', undefined],
+    ['https://sunaba.network/chat/abcdefg?utm=foo', 'abcdefg'],
+    ['https://sunaba.network/chat/abcdefg#section', 'abcdefg'],
     ['/chat/abcdefg', 'abcdefg'],
     ['/chat/abcdefg?utm=foo', 'abcdefg'],
     ['/chat/abcdefg#section', 'abcdefg'],
 
     // too short
-    ['https://bsky.app/chat/abcdef', undefined],
+    ['https://sunaba.network/chat/abcdef', undefined],
     ['/chat/abcdef', undefined],
     // too long
-    ['https://bsky.app/chat/abcdefghijk', undefined],
+    ['https://sunaba.network/chat/abcdefghijk', undefined],
     ['/chat/abcdefghijk', undefined],
     // invalid characters
-    ['https://bsky.app/chat/abc-def', undefined],
+    ['https://sunaba.network/chat/abc-def', undefined],
     ['/chat/abc def', undefined],
     // trailing path
-    ['https://bsky.app/chat/abcdefg/extra', undefined],
+    ['https://sunaba.network/chat/abcdefg/extra', undefined],
     ['/chat/abcdefg/extra', undefined],
     // wrong path
-    ['https://bsky.app/profile/abcdefg', undefined],
-    ['https://bsky.app/chat', undefined],
+    ['https://sunaba.network/profile/abcdefg', undefined],
+    ['https://sunaba.network/chat', undefined],
     // wrong host
     ['https://example.com/chat/abcdefg', undefined],
     // not a url, not a path
@@ -244,7 +257,7 @@ describe('parsePostAtUri', () => {
     ['at://did:plc:abc123', undefined],
     ['at://did:plc:abc123/app.bsky.feed.post', undefined],
     ['at://did:plc:abc123/app.bsky.feed.generator/hot', undefined],
-    ['https://bsky.app/profile/alice/post/3kabc', undefined],
+    ['https://sunaba.network/profile/alice/post/3kabc', undefined],
     ['not a uri', undefined],
   ]
 

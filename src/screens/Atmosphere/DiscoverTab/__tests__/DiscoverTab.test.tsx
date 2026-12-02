@@ -362,7 +362,7 @@ it('batches attributed record impressions through Discover without changing cont
         },
       ],
     },
-    {service: 'did:web:discover.bsky.app#bsky_fg'},
+    {service: 'did:web:feeds.sunaba.network#bsky_fg'},
   )
   expect(
     mockMetric.mock.calls.filter(

@@ -6,14 +6,21 @@ import {BSKY_SERVICE} from '#/lib/constants'
 import {isInvalidHandle} from '#/lib/strings/handles'
 import {startUriToStarterPackUri} from '#/lib/strings/starter-pack'
 import {logger} from '#/logger'
+import {APP_HOST, APP_URL} from '#/env'
 
-export const BSKY_APP_HOST = 'https://bsky.app'
-export const BSKY_HOSTING_ENDSWITH = '.host.bsky.network'
+export const BSKY_APP_HOST = APP_URL
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host
+  } catch {
+    return ''
+  }
+}
+const BSKY_SERVICE_HOST = hostOf(BSKY_SERVICE)
+export const BSKY_HOSTING_ENDSWITH = `.host.${BSKY_SERVICE_HOST}`
+const escapeHost = (host: string) => host.replace(/\./g, '\\.')
 const BSKY_TRUSTED_HOSTS = [
-  'bsky\\.app',
-  'bsky\\.social',
-  'blueskyweb\\.xyz',
-  'blueskyweb\\.zendesk\\.com',
+  ...[APP_HOST, BSKY_SERVICE_HOST].filter(Boolean).map(escapeHost),
   ...(__DEV__ ? ['localhost:19006', 'localhost:8100'] : []),
 ]
 
@@ -63,7 +70,7 @@ export function toNiceDomain(url: string): string {
   try {
     const urlp = new URL(url)
     if (`https://${urlp.host}` === BSKY_SERVICE) {
-      return 'Bluesky Social'
+      return 'sunaba'
     }
     return urlp.host ? urlp.host : url
   } catch (e) {
@@ -90,7 +97,7 @@ export function toShortUrl(url: string): string {
 
 export function toShareUrl(url: string): string {
   if (!url.startsWith('https')) {
-    const urlp = new URL('https://bsky.app')
+    const urlp = new URL(APP_URL)
     urlp.pathname = url
     url = urlp.toString()
   }
@@ -105,7 +112,7 @@ export function toNiceHostingUrl(url: string): string {
   try {
     const urlp = new URL(url)
     if (urlp.host.endsWith(BSKY_HOSTING_ENDSWITH)) {
-      return 'Bluesky'
+      return 'sunaba'
     }
     return urlp.host
   } catch {
@@ -115,23 +122,19 @@ export function toNiceHostingUrl(url: string): string {
 
 /**
  * Whether the given service URL points at a Bluesky-operated PDS. True when the
- * host is `bsky.social` (the {@link BSKY_SERVICE} host) or ends with
- * `.host.bsky.network`. Returns false if the URL can't be parsed.
+ * host is the {@link BSKY_SERVICE} host or ends with {@link BSKY_HOSTING_ENDSWITH}. Returns false if the URL can't be parsed.
  */
 export function isBlueskyHostedUrl(url: string): boolean {
   try {
     const {host} = new URL(url)
-    return (
-      host === new URL(BSKY_SERVICE).host ||
-      host.endsWith(BSKY_HOSTING_ENDSWITH)
-    )
+    return host === BSKY_SERVICE_HOST || host.endsWith(BSKY_HOSTING_ENDSWITH)
   } catch {
     return false
   }
 }
 
 export function isBskyAppUrl(url: string): boolean {
-  return url.startsWith('https://bsky.app/')
+  return url.startsWith(`${APP_URL}/`)
 }
 
 export function isRelativeUrl(url: string): boolean {
@@ -140,7 +143,7 @@ export function isRelativeUrl(url: string): boolean {
 
 export function isBskyRSSUrl(url: string): boolean {
   return (
-    (url.startsWith('https://bsky.app/') || isRelativeUrl(url)) &&
+    (url.startsWith(`${APP_URL}/`) || isRelativeUrl(url)) &&
     /\/rss\/?$/.test(url)
   )
 }
@@ -412,11 +415,16 @@ export function createProxiedUrl(url: string): string {
     return url
   }
 
-  return `https://go.bsky.app/redirect?u=${encodeURIComponent(url)}`
+  /*
+   * Bluesky's link redirect service is not used: links open as they are.
+   */
+  return url
 }
 
 export function isShortLink(url: string): boolean {
-  return url.startsWith('https://go.bsky.app/')
+  /* Bluesky's go.bsky.app short links are not resolved. */
+  void url
+  return false
 }
 
 export function shortLinkToHref(url: string): string {

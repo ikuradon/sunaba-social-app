@@ -5,6 +5,14 @@
  * before the link is routed. The widget layouts can't import this file, so
  * their Explore URL is written out by hand.
  */
+
+/*
+ * This module cannot import `#/env` (see above), so the app origin is read the
+ * same way `src/env/sunaba.ts` reads it.
+ */
+const RAW_APP_URL: string =
+  process.env.EXPO_PUBLIC_APP_URL || 'https://sunaba.network'
+const APP_URL = RAW_APP_URL.replace(/\/+$/, '')
 const REF_SRC = 'widget'
 const PARAMS = {
   src: 'ref_src',
@@ -20,7 +28,7 @@ export function createWidgetTopicUrl(
   link: string,
   {rank, recId}: {rank: number; recId?: string},
 ): string {
-  const url = new URL(link, 'https://bsky.app')
+  const url = new URL(link, APP_URL)
   url.searchParams.set(PARAMS.src, REF_SRC)
   url.searchParams.set(PARAMS.rank, String(rank))
   if (recId) {
