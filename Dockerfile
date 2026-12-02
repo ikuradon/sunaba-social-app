@@ -37,12 +37,35 @@ ARG EXPO_PUBLIC_BUNDLE_IDENTIFIER
 ENV EXPO_PUBLIC_BUNDLE_IDENTIFIER=${EXPO_PUBLIC_BUNDLE_IDENTIFIER:-$RENDER_GIT_COMMIT}
 
 #
-# Sentry
+# sunaba addresses and DIDs. Every value is fixed into the web bundle at build
+# time, so each environment (local, staging, production) is its own image. An
+# empty value means the production default, see `src/env/sunaba.ts` and
+# `docs/sunaba-build.md` for what each one is and the local values.
 #
-ARG SENTRY_AUTH_TOKEN
-ENV SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-unknown}
-ARG EXPO_PUBLIC_SENTRY_DSN
-ENV EXPO_PUBLIC_SENTRY_DSN=$EXPO_PUBLIC_SENTRY_DSN
+ARG EXPO_PUBLIC_SERVICE_URL
+ARG EXPO_PUBLIC_APPVIEW_URL
+ARG EXPO_PUBLIC_BLUESKY_PROXY_DID
+ARG EXPO_PUBLIC_PLC_URL
+ARG EXPO_PUBLIC_APP_URL
+ARG EXPO_PUBLIC_EMBED_URL
+ARG EXPO_PUBLIC_CDN_URL
+ARG EXPO_PUBLIC_MOD_PROXY_DID
+ARG EXPO_PUBLIC_CHAT_PROXY_DID
+ARG EXPO_PUBLIC_CHAT_URL
+ARG EXPO_PUBLIC_OGCARD_URL
+ARG EXPO_PUBLIC_DEFAULT_FEEDS_DID
+ENV EXPO_PUBLIC_SERVICE_URL=$EXPO_PUBLIC_SERVICE_URL \
+    EXPO_PUBLIC_APPVIEW_URL=$EXPO_PUBLIC_APPVIEW_URL \
+    EXPO_PUBLIC_BLUESKY_PROXY_DID=$EXPO_PUBLIC_BLUESKY_PROXY_DID \
+    EXPO_PUBLIC_PLC_URL=$EXPO_PUBLIC_PLC_URL \
+    EXPO_PUBLIC_APP_URL=$EXPO_PUBLIC_APP_URL \
+    EXPO_PUBLIC_EMBED_URL=$EXPO_PUBLIC_EMBED_URL \
+    EXPO_PUBLIC_CDN_URL=$EXPO_PUBLIC_CDN_URL \
+    EXPO_PUBLIC_MOD_PROXY_DID=$EXPO_PUBLIC_MOD_PROXY_DID \
+    EXPO_PUBLIC_CHAT_PROXY_DID=$EXPO_PUBLIC_CHAT_PROXY_DID \
+    EXPO_PUBLIC_CHAT_URL=$EXPO_PUBLIC_CHAT_URL \
+    EXPO_PUBLIC_OGCARD_URL=$EXPO_PUBLIC_OGCARD_URL \
+    EXPO_PUBLIC_DEFAULT_FEEDS_DID=$EXPO_PUBLIC_DEFAULT_FEEDS_DID
 
 COPY . .
 
@@ -50,18 +73,14 @@ RUN echo "Using bundle identifier: $EXPO_PUBLIC_BUNDLE_IDENTIFIER" && \
   echo "EXPO_PUBLIC_ENV=$EXPO_PUBLIC_ENV" >> .env && \
   echo "EXPO_PUBLIC_RELEASE_VERSION=$EXPO_PUBLIC_RELEASE_VERSION" >> .env && \
   echo "EXPO_PUBLIC_BUNDLE_IDENTIFIER=$EXPO_PUBLIC_BUNDLE_IDENTIFIER" >> .env && \
-  echo "EXPO_PUBLIC_BUNDLE_DATE=$(date -u +"%y%m%d%H")" >> .env && \
-  echo "EXPO_PUBLIC_SENTRY_DSN=$EXPO_PUBLIC_SENTRY_DSN" >> .env
+  echo "EXPO_PUBLIC_BUNDLE_DATE=$(date -u +"%y%m%d%H")" >> .env
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 RUN pnpm intl:build 2>&1 | tee i18n.log && \
   if grep -q "invalid syntax" "i18n.log"; then echo "\n\nFound compilation errors!\n\n" && exit 1; else echo "\n\nNo compile errors!\n\n"; fi
 
-RUN SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN \
-    SENTRY_RELEASE="xyz.blueskyweb.app@${EXPO_PUBLIC_RELEASE_VERSION:-unset}" \
-    SENTRY_DIST=$EXPO_PUBLIC_BUNDLE_IDENTIFIER \
-    pnpm build-web
+RUN pnpm build-web
 
 #
 # Stage 2: build the bskyweb Go binary, embedding the assets from stage 1.
@@ -116,10 +135,15 @@ ENTRYPOINT ["dumb-init", "--"]
 WORKDIR /bskyweb
 COPY --from=go-build /bskyweb /usr/bin/bskyweb
 
-CMD ["/usr/bin/bskyweb"]
+#
+# bskyweb reads its public origins at run time. Pass the same values as the
+# EXPO_PUBLIC_APP_URL / EXPO_PUBLIC_EMBED_URL build args (APP_ORIGIN and
+# EMBED_ORIGIN), and the AppView with ATP_APPVIEW_HOST.
+#
+CMD ["/usr/bin/bskyweb", "serve"]
 
 LABEL org.opencontainers.image.source=https://github.com/bluesky-social/social-app
-LABEL org.opencontainers.image.description="bsky.app Web App"
+LABEL org.opencontainers.image.description="sunaba.network Web App"
 LABEL org.opencontainers.image.licenses=MIT
 
 # NOOP

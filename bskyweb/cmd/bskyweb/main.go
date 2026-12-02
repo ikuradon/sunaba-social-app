@@ -24,7 +24,7 @@ func run(args []string) {
 
 	app := cli.App{
 		Name:  "bskyweb",
-		Usage: "web server for bsky.app web app (SPA)",
+		Usage: "web server for the sunaba.network web app (SPA)",
 	}
 
 	app.Commands = []*cli.Command{
@@ -35,21 +35,35 @@ func run(args []string) {
 			Flags: []cli.Flag{
 				&cli.BoolFlag{
 					Name:    "feature-gate-bootstrap",
-					Usage:   "Embed a cached feature-gate fallback in app HTML",
-					Value:   true,
+					Usage:   "Embed a cached feature-gate fallback in app HTML. Needs the GrowthBook host and key below, which sunaba does not use",
+					Value:   false,
 					EnvVars: []string{"FEATURE_GATE_BOOTSTRAP"},
 				},
 				&cli.StringFlag{
 					Name:    "growthbook-api-host",
-					Usage:   "GrowthBook API host, matching the web bundle",
-					Value:   "https://events.bsky.app/gb",
+					Usage:   "GrowthBook API host, matching the web bundle. Empty means feature gates are not fetched",
+					Value:   "",
 					EnvVars: []string{"GROWTHBOOK_API_HOST", "EXPO_PUBLIC_GROWTHBOOK_API_HOST"},
 				},
 				&cli.StringFlag{
 					Name:    "growthbook-client-key",
-					Usage:   "Public GrowthBook SDK key, matching the web bundle",
-					Value:   "sdk-7gkUkGy9wguUjyFe",
+					Usage:   "Public GrowthBook SDK key, matching the web bundle. Empty means feature gates are not fetched",
+					Value:   "",
 					EnvVars: []string{"GROWTHBOOK_CLIENT_KEY", "EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY"},
+				},
+				&cli.StringFlag{
+					Name:     "app-origin",
+					Usage:    "public origin of this web app (scheme and host, no trailing slash). Used in canonical, Open Graph and JSON-LD URLs",
+					Required: false,
+					Value:    defaultAppOrigin,
+					EnvVars:  []string{"APP_ORIGIN"},
+				},
+				&cli.StringFlag{
+					Name:     "embed-origin",
+					Usage:    "public origin of the embed service (scheme and host, no trailing slash). Used for the oEmbed link",
+					Required: false,
+					Value:    defaultEmbedOrigin,
+					EnvVars:  []string{"EMBED_ORIGIN"},
 				},
 				&cli.StringFlag{
 					Name:  "appview-host",
@@ -115,7 +129,7 @@ func run(args []string) {
 					Name:     "cors-allowed-origins",
 					Usage:    "list of allowed origins for CORS requests",
 					Required: false,
-					Value:    cli.NewStringSlice("https://bsky.app", "https://main.bsky.dev", "https://app.staging.bsky.dev"),
+					Value:    cli.NewStringSlice(defaultAppOrigin),
 					EnvVars:  []string{"CORS_ALLOWED_ORIGINS"},
 				},
 				&cli.StringFlag{
@@ -134,21 +148,21 @@ func run(args []string) {
 				},
 				&cli.StringFlag{
 					Name:     "bsky-app-statics-bucket",
-					Usage:    "S3 bucket with the web app builds, used when bsky-app-version is set",
+					Usage:    "S3 bucket with the web app builds, required when bsky-app-version is set",
 					Required: false,
-					Value:    "bsky-app-web-statics-prod",
+					Value:    "",
 					EnvVars:  []string{"BSKY_APP_STATICS_BUCKET"},
 				},
 				&cli.StringFlag{
 					Name:     "bsky-app-statics-region",
 					Usage:    "AWS region of the web app statics bucket",
 					Required: false,
-					Value:    "us-east-2",
+					Value:    "",
 					EnvVars:  []string{"BSKY_APP_STATICS_REGION"},
 				},
 				&cli.BoolFlag{
 					Name:     "bsky-canonical-instance",
-					Usage:    "Enable if this is the canonical deployment (bsky.app)",
+					Usage:    "Enable if this is the canonical deployment. Serves /.well-known and /ips-v4",
 					Value:    false,
 					Required: false,
 					EnvVars:  []string{"BSKY_CANONICAL_INSTANCE"},

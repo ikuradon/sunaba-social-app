@@ -1,0 +1,49 @@
+name: sunaba gitleaks
+
+# Checks the commits that are only in this fork (upstream/main..HEAD) for
+# secrets. A scan of the whole history is not possible here: it would keep
+# reporting findings from Bluesky's own past commits. Those are not ours to fix
+# and are not part of this check; this workflow does not touch them.
+#
+# Upstream's workflows are left as they are.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'sunaba/**'
+concurrency:
+  group: '${{ github.workflow }}-${{ github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (upstream/main..HEAD)
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the range below needs the merge base with upstream.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 🔀 Fetch upstream/main
+        run: |
+          git remote add upstream https://github.com/bluesky-social/social-app.git 2>/dev/null || true
+          git fetch --no-tags upstream main
+
+      - name: 🔍 Scan the fork's own commits
+        # Pinned to the digest of the v8.30.0 image.
+        env:
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
+        run: |
+          set -euo pipefail
+          range="upstream/main..HEAD"
+          echo "Commits in $range: $(git rev-list --count "$range")"
+          docker run --rm -v "$PWD:/repo" -w /repo "$GITLEAKS_IMAGE" \
+            git --log-opts="$range" --redact --no-banner --verbose /repo

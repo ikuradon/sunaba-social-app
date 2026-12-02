@@ -1,0 +1,7 @@
+official-host	(?<![@\w])(?:[\w-]+\.)*bsky\.(?:app|social|team|dev|link|network)\b|blueskyweb\.(?:xyz|zendesk\.com)|bluesky\.statuspage\.io
+dm-host	(?<![@\w])(?:[\w-]+\.)*bsky\.chat\b
+plc-direct	plc\.directory
+official-labeler	did:plc:(?:ar7c4by46qjdydhdevvrndac|ekitcvx7uwnauoqy5oest3hm|r55ow3tocux5kafs5dq445fy|crm2agcxvvlj6hilnjdc4hox|gvkp7euswjjrctjmqwhhfzif|dsynw7isrf2eqlhcjx3ffnmt|cquoj7aozvmkud2gifeinkda|vhgppeyjwgrr37vm4v6ggd5a|zlbbuj5nov4ixhvgl3bj47em|zrp6a3tvprrsgawsbswbxu7m|srr4rdvgzkbx6t7fxqtt6j5t|z57lz5dhgz2dkjogoysm3vut)
+official-feed	did:plc:(?:z72i7hdynmk6r22z27h6tvur|yofh3kx63drvfljkibw5zuxo|qrz3lhbyuxbeilrc6nekdqme)
+telemetry	growthbook\.io|events\.bsky|ingest\.(?:[\w-]+\.)?sentry\.io|(?<![\w])sentry\.io|bitdrift\.(?:io|dev)|sdk-7gkUkGy9wguUjyFe
+link-card-gif	cardyb|gifs\.bsky|(?<![\w])(?:[\w-]+\.)*tenor\.com|(?<![\w])(?:[\w-]+\.)*giphy\.com|klipy\.com
