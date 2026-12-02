@@ -28,7 +28,12 @@ import {account, device} from '#/storage'
 jest.mock('#/lib/appState', () => ({
   onAppStateChange: jest.fn(() => ({remove: jest.fn()})),
 }))
-jest.mock('#/env', () => ({ENV: 'test', IS_NATIVE: true}))
+jest.mock('#/env', () => ({
+  ENV: 'test',
+  IS_NATIVE: true,
+  // metrics are off unless a host is configured, see `MetricsClient`
+  METRICS_API_HOST: 'https://metrics.test',
+}))
 jest.mock('#/logger/transports/sentry', () => ({sentryTransport: jest.fn()}))
 jest.mock('#/logger/transports/console', () => ({consoleTransport: jest.fn()}))
 jest.mock('#/logger/sentry/featureFlags', () => ({

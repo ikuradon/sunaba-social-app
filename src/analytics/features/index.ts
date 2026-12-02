@@ -38,18 +38,28 @@ const TIMEOUT_INIT = 2000 // TODO should base on p99 or something
 const TIMEOUT_PREFER_LOW_LATENCY = 250
 const TIMEOUT_PREFER_FRESH_GATES = 1500
 
+/**
+ * Feature gates are only fetched when a GrowthBook client key is configured at
+ * build time, which sunaba does not do. Without one the SDK is never
+ * initialised, so nothing is fetched and every gate keeps its default.
+ */
+const ENABLED = !!env.GROWTHBOOK_CLIENT_KEY && !!env.GROWTHBOOK_API_HOST
+
 const sdkOptions = {
   apiHost: env.GROWTHBOOK_API_HOST,
   clientKey: env.GROWTHBOOK_CLIENT_KEY,
   enableDevMode: env.IS_INTERNAL,
 }
-const bootstrap = readFeatureBootstrap(sdkOptions)
+const bootstrap = ENABLED ? readFeatureBootstrap(sdkOptions) : undefined
 
 /**
  * Shared SDK instance. Assumes a single active account context, with attributes
  * supplied by AnalyticsFeaturesContext before its children evaluate features.
  */
-export const features = createGrowthBook(sdkOptions, bootstrap)
+export const features = createGrowthBook(
+  ENABLED ? sdkOptions : {enableDevMode: env.IS_INTERNAL},
+  bootstrap,
+)
 
 /**
  * Initializer promise that must be awaited before using the GrowthBook
@@ -57,21 +67,24 @@ export const features = createGrowthBook(sdkOptions, bootstrap)
  * is available synchronously while this revalidates it. Without one, a slow
  * initialization may cause a flash of uncustomized content.
  */
-export const init = bootstrap
-  ? refreshGrowthBook(features, {timeout: TIMEOUT_INIT})
-  : features.init({timeout: TIMEOUT_INIT}).then(res => {
-      if (!res.success) {
-        logger.warn('GrowthBook initialization failed or timed out', {
-          source: res.source,
-          safeMessage: res.error?.toString(),
-        })
-      }
-    })
+export const init = !ENABLED
+  ? Promise.resolve()
+  : bootstrap
+    ? refreshGrowthBook(features, {timeout: TIMEOUT_INIT})
+    : features.init({timeout: TIMEOUT_INIT}).then(res => {
+        if (!res.success) {
+          logger.warn('GrowthBook initialization failed or timed out', {
+            source: res.source,
+            safeMessage: res.error?.toString(),
+          })
+        }
+      })
 
 /**
  * Refresh feature gates from GrowthBook.
  */
 export async function refresh({strategy}: {strategy: FeatureFetchStrategy}) {
+  if (!ENABLED) return
   const options = {
     timeout:
       strategy === 'prefer-low-latency'
