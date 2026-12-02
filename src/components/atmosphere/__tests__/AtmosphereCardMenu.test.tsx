@@ -151,8 +151,8 @@ jest.mock('#/components/atmosphere/ActionButton', () => {
 jest.mock('#/components/icons/ArrowOutOfBox', () => ({
   ArrowOutOfBoxModified_Stroke2_Corner2_Rounded: () => null,
 }))
-jest.mock('#/components/icons/brands/Mark', () => ({
-  Mark: () => null,
+jest.mock('#/view/icons/SunabaMarkIcon', () => ({
+  SunabaMarkIcon: () => null,
 }))
 jest.mock('#/components/icons/ChainLink', () => ({
   ChainLink_Stroke2_Corner0_Rounded: () => null,

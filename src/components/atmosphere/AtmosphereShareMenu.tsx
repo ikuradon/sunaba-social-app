@@ -5,6 +5,7 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {type NavigationProp} from '#/lib/routes/types'
 import {shareUrl} from '#/lib/sharing'
 import {useRequireAuth, useSession} from '#/state/session'
+import {SunabaMarkIcon} from '#/view/icons/SunabaMarkIcon'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
@@ -15,7 +16,6 @@ import {SendViaChatDialog} from '#/components/dms/dialogs/ShareViaChatDialog'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
-import {Mark as BlueskyIcon} from '#/components/icons/brands/Mark'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {PaperPlane_Stroke2_Corner0_Rounded as PaperPlaneIcon} from '#/components/icons/PaperPlane'
 import * as Menu from '#/components/Menu'
@@ -115,8 +115,8 @@ export function useAtmosphereShareMenu(
             logAction('createPost')
             requireAuth(() => openComposer({text: uri, logContext: 'Other'}))
           }}>
-          <Menu.ItemText>{l`Post to Bluesky`}</Menu.ItemText>
-          <Menu.ItemIcon icon={BlueskyIcon} position="right" />
+          <Menu.ItemText>{l`Create post`}</Menu.ItemText>
+          <Menu.ItemIcon icon={SunabaMarkIcon} position="right" />
         </Menu.Item>
         {canSendViaChat && (
           <Menu.Item
