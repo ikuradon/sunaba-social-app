@@ -117,7 +117,7 @@ export const avatarColors = [
   '#FE8311',
   '#FED811',
   '#73DF84',
-  '#1185FE',
+  '#D9822B',
   '#EF75EA',
   '#F55454',
 ] as const

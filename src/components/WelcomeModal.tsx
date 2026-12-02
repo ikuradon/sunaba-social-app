@@ -11,6 +11,7 @@ import {atoms as a, flatten, useBreakpoints, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {type WelcomeModalControl} from '#/components/hooks/useWelcomeModal.shared'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
+import {SunabaNotice} from '#/components/SunabaNotice'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 
@@ -112,9 +113,9 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                       a.text_2xl,
                       a.font_semi_bold,
                       a.user_select_none,
-                      {color: '#354358', letterSpacing: -0.5},
+                      {color: '#3B2A1A', letterSpacing: -0.5},
                     ]}>
-                    Bluesky
+                    sunaba
                   </Text>
                 </View>
               </View>
@@ -131,7 +132,7 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                     gtMobile ? a.text_4xl : a.text_3xl,
                     a.font_semi_bold,
                     a.text_center,
-                    {color: '#354358'},
+                    {color: '#3B2A1A'},
                     web({
                       backgroundImage:
                         'linear-gradient(180deg, #313F54 0%, #667B99 83.65%, rgba(102, 123, 153, 0.50) 100%)',
@@ -159,7 +160,7 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                     color="primary"
                     style={{
                       width: 200,
-                      backgroundColor: '#006AFF',
+                      backgroundColor: '#D9822B',
                     }}>
                     <ButtonText>
                       <Trans>Create account</Trans>
@@ -175,7 +176,7 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                     hoverStyle={[a.bg_transparent]}>
                     {({hovered}) => (
                       <ButtonText
-                        style={[hovered && [a.underline], {color: '#006AFF'}]}>
+                        style={[hovered && [a.underline], {color: '#D9822B'}]}>
                         <Trans>Explore the app</Trans>
                       </ButtonText>
                     )}
@@ -200,7 +201,7 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                         style={[
                           a.font_medium,
                           {
-                            color: '#006AFF',
+                            color: '#D9822B',
                             fontSize: undefined,
                           },
                           signInLinkHovered && a.underline,
@@ -209,6 +210,9 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                       </Text>
                     </Pressable>
                   </Text>
+                </View>
+                <View style={[a.w_full, {maxWidth: 320}]}>
+                  <SunabaNotice center onLight />
                 </View>
               </View>
             </View>
@@ -235,7 +239,7 @@ export function WelcomeModal({control}: WelcomeModalProps) {
                 <XIcon
                   size="md"
                   style={{
-                    color: '#354358',
+                    color: '#3B2A1A',
                     opacity: hovered || pressed || focused ? 1 : 0.7,
                   }}
                 />
