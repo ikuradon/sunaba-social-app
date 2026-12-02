@@ -1,5 +1,6 @@
 import {unregisterPushToken} from '#/lib/notifications/notifications'
 import {logger} from '#/lib/notifications/util'
+import {FEATURES} from '#/env'
 import {wrapSessionReducerForLogging} from './logging'
 import {createPublicSessionBundle} from './session-core'
 import {type AtpSessionEvent, type SessionAccount} from './types'
@@ -154,7 +155,8 @@ let reducer = (state: State, action: Action): State => {
 
       // side effect
       const account = state.accounts.find(a => a.did === accountDid)
-      if (account) {
+      // no push service, so nothing to unregister (FEATURES.push)
+      if (account && FEATURES.push) {
         createTemporaryClientsAndResume([account])
           .then(clients => unregisterPushToken(clients))
           .then(() =>
@@ -182,7 +184,7 @@ let reducer = (state: State, action: Action): State => {
       const accountDid = currentBundleState.did
       // side effect
       const account = state.accounts.find(a => a.did === accountDid)
-      if (account && accountDid) {
+      if (account && accountDid && FEATURES.push) {
         createTemporaryClientsAndResume([account])
           .then(clients => unregisterPushToken(clients))
           .then(() =>
@@ -211,14 +213,16 @@ let reducer = (state: State, action: Action): State => {
       }
     }
     case 'logged-out-every-account': {
-      createTemporaryClientsAndResume(state.accounts)
-        .then(clients => unregisterPushToken(clients))
-        .then(() => logger.debug('Push token unregistered'))
-        .catch(err => {
-          logger.error('Failed to unregister push token', {
-            error: err,
+      if (FEATURES.push) {
+        createTemporaryClientsAndResume(state.accounts)
+          .then(clients => unregisterPushToken(clients))
+          .then(() => logger.debug('Push token unregistered'))
+          .catch(err => {
+            logger.error('Failed to unregister push token', {
+              error: err,
+            })
           })
-        })
+      }
 
       return {
         accounts: state.accounts.map(a => ({

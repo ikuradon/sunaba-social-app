@@ -215,13 +215,19 @@ function StarterPackScreenLoaded({
         setLink(res.url)
       },
     )
-    Image.prefetch(getStarterPackOgCard(starterPack))
-      .then(() => {
-        setImageLoaded(true)
-      })
-      .catch(() => {
-        setImageLoaded(true)
-      })
+    const ogCard = getStarterPackOgCard(starterPack)
+    if (ogCard) {
+      Image.prefetch(ogCard)
+        .then(() => {
+          setImageLoaded(true)
+        })
+        .catch(() => {
+          setImageLoaded(true)
+        })
+    } else {
+      // no image service: the link and QR code are ready straight away
+      setImageLoaded(true)
+    }
     shareDialogControl.open()
   }, [shareDialogControl, shortenLink, starterPack])
 

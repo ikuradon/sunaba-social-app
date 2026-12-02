@@ -16,6 +16,9 @@ export async function bulkWriteFollows(
   dids: string[],
   via?: com.atproto.repo.strongRef.Main,
 ) {
+  // nothing to follow: skip the wait for the follows to be indexed
+  if (!dids.length) return new Map<string, string>()
+
   const did = pdsClient.assertDid
 
   const followRecords: $Typed<app.bsky.graph.follow.Main>[] = dids.map(did => {

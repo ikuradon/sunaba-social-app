@@ -22,7 +22,7 @@ import {Button} from '#/components/Button'
 import {useSheetWrapper} from '#/components/Dialog/sheet-wrapper'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import * as toast from '#/components/Toast'
-import {IS_NATIVE, IS_WEB} from '#/env'
+import {FEATURES, IS_NATIVE, IS_WEB} from '#/env'
 import {isAnimatedGif} from './videos/isAnimatedGif'
 import {hasWebCodecs} from './videos/metadata'
 
@@ -206,6 +206,14 @@ async function classifyImagePickerAsset(asset: ImagePickerAsset): Promise<
     type = 'video'
   } else if (mimeType?.startsWith('image/')) {
     type = 'image'
+  }
+
+  /*
+   * Videos, and animated GIFs (which are uploaded as videos), need Bluesky's
+   * video service, which sunaba does not use.
+   */
+  if ((type === 'video' || type === 'gif') && !FEATURES.video) {
+    type = undefined
   }
 
   /*

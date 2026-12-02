@@ -79,12 +79,13 @@ export function createInitialOnboardingState(
   }: {
     starterPacksStepEnabled: boolean
     findContactsStepEnabled: boolean
-  } = {starterPacksStepEnabled: true, findContactsStepEnabled: false},
+  } = {starterPacksStepEnabled: false, findContactsStepEnabled: false},
 ): OnboardingState {
   const screens: OnboardingState['screens'] = {
     profile: true,
     interests: true,
-    'suggested-accounts': true,
+    // Needs getSuggestedOnboardingUsers, which sunaba's AppView does not serve.
+    'suggested-accounts': false,
     'suggested-starterpacks': starterPacksStepEnabled,
     'find-contacts-intro': findContactsStepEnabled,
     'find-contacts': findContactsStepEnabled,

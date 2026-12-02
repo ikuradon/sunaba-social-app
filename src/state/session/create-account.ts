@@ -1,15 +1,11 @@
-import {TID} from '@atproto/common-web'
 import {type Client} from '@atproto/lex'
 import {PasswordSession} from '@atproto/lex-password-session'
 import {toDatetimeString} from '@atproto/syntax'
 import {overwriteSavedFeeds, setPersonalDetails, upsertProfile} from '@bsky/sdk'
 
 import {networkRetry} from '#/lib/async/retry'
-import {
-  DISCOVER_SAVED_FEED,
-  IS_PROD_SERVICE,
-  TIMELINE_SAVED_FEED,
-} from '#/lib/constants'
+import {IS_PROD_SERVICE} from '#/lib/constants'
+import {getInitialSavedFeeds} from '#/lib/saved-feeds'
 import {logger} from '#/logger'
 import {snoozeBirthdateUpdateAllowedForDid} from '#/state/birthdate'
 import {restrictChatSettings} from '#/state/queries/messages/restrictChatSettings'
@@ -202,10 +198,7 @@ function initializeProfile(
 
 function initializeSavedFeeds(client: Client) {
   return retryPostSignupTask('set initial feeds', 1, () =>
-    client.call(overwriteSavedFeeds, [
-      {...DISCOVER_SAVED_FEED, id: TID.nextStr()},
-      {...TIMELINE_SAVED_FEED, id: TID.nextStr()},
-    ]),
+    client.call(overwriteSavedFeeds, getInitialSavedFeeds()),
   )
 }
 

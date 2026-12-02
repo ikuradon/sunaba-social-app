@@ -63,9 +63,6 @@ appId: xyz.blueskyweb.app
 - tapOn: "Animals"
 - tapOn:
     id: "onboardingContinue"
-- assertVisible: "Suggested for you"
-# mock server doesn't have suggestions api
-- tapOn: "Skip to next step"
 - swipe:
     direction: "LEFT"
 - swipe:

@@ -494,7 +494,7 @@ export const PERMUTATIONS: Permutation[] = [
     post: post({
       text: SHORT,
       embed: link({
-        uri: 'https://media.tenor.com/storybookAAAAC/clouds.gif?hh=280&ww=498',
+        uri: 'https://media.example.com/storybookAAAAC/clouds.gif?hh=280&ww=498',
         title: 'Clouds',
         description: 'Alt: Clouds drifting past',
       }),
@@ -507,7 +507,7 @@ export const PERMUTATIONS: Permutation[] = [
     post: post({
       text: SHORT,
       embed: link({
-        uri: 'https://media.tenor.com/storybookAAAAC/tall.gif?hh=600&ww=300',
+        uri: 'https://media.example.com/storybookAAAAC/tall.gif?hh=600&ww=300',
         title: 'Tall',
         description: '',
         thumb: PORTRAIT,

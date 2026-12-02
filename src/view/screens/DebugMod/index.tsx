@@ -46,6 +46,7 @@ import * as Layout from '#/components/Layout'
 import {ScreenHider} from '#/components/moderation/ScreenHider'
 import * as ProfileCard from '#/components/ProfileCard'
 import {H1, H3, P, Text} from '#/components/Typography'
+import {APP_URL} from '#/env'
 import {type app, type com} from '#/lexicons'
 import {GroupedNotifications, type LabelTarget} from './GroupedNotifications'
 import {mock} from './mock'
@@ -133,10 +134,9 @@ export const DebugModScreen = ({}: NativeStackScreenProps<
       }),
     })
     mockedProfile.did = did
-    mockedProfile.avatar = 'https://bsky.social/about/images/favicon-32x32.png'
+    mockedProfile.avatar = `${APP_URL}/static/favicon-32x32.png`
     // @ts-expect-error ProfileViewBasic is close enough -esb
-    mockedProfile.banner =
-      'https://bsky.social/about/images/social-card-default-gradient.png'
+    mockedProfile.banner = `${APP_URL}/static/social-card-default-gradient.png`
     return mockedProfile
   }, [scenario, target, label, isSelfLabel, did, isFollowing, currentAccount])
 
