@@ -62,7 +62,7 @@ function TrendingTopicsWidget(
    * Explore, tagged for `trendingWidget:explore:click` (see links.ts). Small
    * widgets can't contain links, so this is their only tap target.
    */
-  const rootDestination = `https://bsky.app/search?ref_src=widget&ref_size=${environment.widgetFamily}`
+  const rootDestination = `${process.env.EXPO_PUBLIC_APP_URL || 'https://sunaba.network'}/search?ref_src=widget&ref_size=${environment.widgetFamily}`
 
   function TopicRow({
     topic,
@@ -155,7 +155,7 @@ function TrendingTopicsWidget(
         {/* from the extension's asset catalog, see plugins/withTrendingWidget.js */}
         <Image
           assetName="BlueskyButterfly"
-          color="#0085FF"
+          color="#D9822B"
           modifiers={[
             resizable(),
             frame({width: leadingWidth, height: leadingWidth}),
@@ -207,7 +207,7 @@ function TrendingTopicsWidget(
                 font({size: 13, weight: 'semibold'}),
                 foregroundStyle('#FFFFFF'),
                 padding({horizontal: 14, vertical: 7}),
-                background('#0085FF'),
+                background('#D9822B'),
                 clipShape('capsule'),
                 padding({top: 6}),
               ]}>

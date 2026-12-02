@@ -161,7 +161,7 @@ import {
 } from '#/components/dialogs/EmailDialog'
 import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
-import {IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
+import {APP_HOST, IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
 import {HomeScreen} from '#/features/followingV2/home'
 import {InviteScannerScreen} from '#/features/inviteFriends'
 import {router} from '#/routes'
@@ -1128,7 +1128,7 @@ function RoutesContainer({
 
     if (IS_WEB) {
       void Referrer.getReferrerInfo().then(referrerInfo => {
-        if (referrerInfo && referrerInfo.hostname !== 'bsky.app') {
+        if (referrerInfo && referrerInfo.hostname !== APP_HOST) {
           ax.metric('deepLink:referrerReceived', {
             to: window.location.href,
             referrer: referrerInfo?.referrer,

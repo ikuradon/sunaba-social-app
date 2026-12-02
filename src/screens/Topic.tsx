@@ -20,6 +20,7 @@ import {Button, ButtonIcon} from '#/components/Button'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowOutOfBox'
 import * as Layout from '#/components/Layout'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
+import {APP_URL} from '#/env'
 import {type app} from '#/lexicons'
 
 const renderItem = ({
@@ -43,7 +44,7 @@ export default function TopicScreen({
   }, [topic])
 
   const onShare = useCallback(() => {
-    const url = new URL('https://bsky.app')
+    const url = new URL(APP_URL)
     url.pathname = `/topic/${topic}`
     void shareUrl(url.toString())
   }, [topic])

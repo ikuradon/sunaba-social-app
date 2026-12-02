@@ -16,7 +16,7 @@ import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {listenNetworkConfirmed, listenNetworkLost} from '#/state/events'
 import {isQueryPersisted} from '#/state/queries/util'
 import * as env from '#/env'
-import {IS_NATIVE, IS_WEB} from '#/env'
+import {APPVIEW_URL, IS_NATIVE, IS_WEB} from '#/env'
 import {
   isFollowingSnapshotQuery,
   loadFollowingSnapshot,
@@ -35,7 +35,7 @@ async function checkIsOnline(): Promise<boolean> {
     setTimeout(() => {
       controller.abort()
     }, 15e3)
-    const res = await fetch('https://public.api.bsky.app/xrpc/_health', {
+    const res = await fetch(`${APPVIEW_URL}/xrpc/_health`, {
       cache: 'no-store',
       signal: controller.signal,
     })
