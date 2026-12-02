@@ -1,0 +1,37 @@
+name: sunaba audit
+
+# Runs the source audit (nothing in what the web build is made from names a
+# Bluesky-operated service, an official labeler or a telemetry vendor, other
+# than the DM service by decision) and the audit's own positive controls. The
+# bundle scan needs a build and is run by hand, see docs/sunaba-build.md.
+#
+# Upstream's workflows are left as they are.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'sunaba/**'
+concurrency:
+  group: '${{ github.workflow }}-${{ github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: source audit and its positive controls
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🔍 Source audit
+        run: scripts/sunaba-audit.sh
+
+      - name: 🧪 The audit fails when it should
+        run: scripts/sunaba-audit-selftest.sh

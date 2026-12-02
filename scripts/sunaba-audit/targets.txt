@@ -1,0 +1,11 @@
+# Where the source scan looks (paths relative to the repo root). Every one must exist: a path that is missing means the audit is not looking at what it claims to.
+# What goes into the web build, the Go server that serves it, its templates and every static file it serves, and the app config.
+src
+app.config.js
+public
+plugins
+modules
+bskyweb/cmd
+bskyweb/templates
+bskyweb/static
+Dockerfile

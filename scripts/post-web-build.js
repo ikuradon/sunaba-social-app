@@ -153,6 +153,25 @@ function copyDir(sourceDir, targetDir) {
     const targetPath = path.join(targetDir, entry.name)
     if (entry.isDirectory()) {
       copyDir(sourcePath, targetPath)
+    } else if (entry.name.endsWith('.map')) {
+      /*
+       * sunaba does not serve source maps (they hold original sources and the
+       * comments in them). Metro still writes them to dist/ for the Sentry
+       * upload step below.
+       */
+      continue
+    } else if (/\.(?:js|css)$/.test(entry.name)) {
+      /*
+       * Drop the `sourceMappingURL` comment too, so no file points at a map
+       * that is not there.
+       */
+      const text = fs
+        .readFileSync(sourcePath, 'utf8')
+        .replace(/^\s*(?:\/\/|\/\*)[#@]\s*sourceMappingURL=.*$/gm, '')
+      fs.writeFileSync(targetPath, text)
+      console.log(
+        `Copied ${sourcePath} to ${targetPath} (no source map reference)`,
+      )
     } else {
       fs.copyFileSync(sourcePath, targetPath)
       console.log(`Copied ${sourcePath} to ${targetPath}`)
@@ -161,7 +180,8 @@ function copyDir(sourceDir, targetDir) {
 }
 
 // Copy Metro's _expo/ tree wholesale so JS chunks (including lazy chunks
-// referenced by hash) and source maps resolve at the same paths the runtime expects.
+// referenced by hash) resolve at the same paths the runtime expects. Source maps
+// are not copied: see copyDir.
 copyDir(path.join(distDir, '_expo'), path.join(bskywebStatic, '_expo'))
 
 // Copy assets (fonts, images, icons, etc.) referenced as /static/assets/... by the bundle.
