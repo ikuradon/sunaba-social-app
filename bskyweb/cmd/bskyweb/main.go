@@ -35,20 +35,20 @@ func run(args []string) {
 			Flags: []cli.Flag{
 				&cli.BoolFlag{
 					Name:    "feature-gate-bootstrap",
-					Usage:   "Embed a cached feature-gate fallback in app HTML. Needs the GrowthBook host and key below, which sunaba does not use",
-					Value:   false,
+					Usage:   "Embed a cached feature-gate fallback in app HTML",
+					Value:   true,
 					EnvVars: []string{"FEATURE_GATE_BOOTSTRAP"},
 				},
 				&cli.StringFlag{
 					Name:    "growthbook-api-host",
-					Usage:   "GrowthBook API host, matching the web bundle. Empty means feature gates are not fetched",
-					Value:   "",
+					Usage:   "GrowthBook API host, matching the web bundle",
+					Value:   "https://events.bsky.app/gb",
 					EnvVars: []string{"GROWTHBOOK_API_HOST", "EXPO_PUBLIC_GROWTHBOOK_API_HOST"},
 				},
 				&cli.StringFlag{
 					Name:    "growthbook-client-key",
-					Usage:   "Public GrowthBook SDK key, matching the web bundle. Empty means feature gates are not fetched",
-					Value:   "",
+					Usage:   "Public GrowthBook SDK key, matching the web bundle",
+					Value:   "sdk-7gkUkGy9wguUjyFe",
 					EnvVars: []string{"GROWTHBOOK_CLIENT_KEY", "EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY"},
 				},
 				&cli.StringFlag{
@@ -129,7 +129,7 @@ func run(args []string) {
 					Name:     "cors-allowed-origins",
 					Usage:    "list of allowed origins for CORS requests",
 					Required: false,
-					Value:    cli.NewStringSlice(defaultAppOrigin),
+					Value:    cli.NewStringSlice("https://bsky.app", "https://main.bsky.dev", "https://app.staging.bsky.dev"),
 					EnvVars:  []string{"CORS_ALLOWED_ORIGINS"},
 				},
 				&cli.StringFlag{
