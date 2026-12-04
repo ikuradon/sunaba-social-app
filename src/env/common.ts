@@ -89,9 +89,9 @@ export const GROWTHBOOK_CLIENT_KEY: string =
   process.env.EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY || ''
 
 /**
- * Sentry is not used, so there is no DSN to read: the SDK stays disabled.
+ * Sentry DSN for telemetry
  */
-export const SENTRY_DSN: string | undefined = undefined
+export const SENTRY_DSN: string | undefined = process.env.EXPO_PUBLIC_SENTRY_DSN
 
 /**
  * Sentry release name. Sentry only compares releases by version when they're
