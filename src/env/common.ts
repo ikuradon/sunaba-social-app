@@ -89,9 +89,9 @@ export const GROWTHBOOK_CLIENT_KEY: string =
   process.env.EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY || ''
 
 /**
- * Sentry is not used, so there is no DSN to read: the SDK stays disabled.
+ * Sentry DSN for telemetry
  */
-export const SENTRY_DSN: string | undefined = undefined
+export const SENTRY_DSN: string | undefined = process.env.EXPO_PUBLIC_SENTRY_DSN
 
 /**
  * Sentry release name. Sentry only compares releases by version when they're
@@ -102,6 +102,12 @@ export const SENTRY_DSN: string | undefined = undefined
  * the CI workflows, `Dockerfile` and `scripts/post-web-build.js`.
  */
 export const SENTRY_RELEASE = `xyz.blueskyweb.app@${RELEASE_VERSION}`
+
+/**
+ * Bitdrift API key. If undefined, Bitdrift should be disabled.
+ */
+export const BITDRIFT_API_KEY: string | undefined =
+  process.env.EXPO_PUBLIC_BITDRIFT_API_KEY
 
 /**
  * GCP project ID which is required for native device attestation. On web, this
