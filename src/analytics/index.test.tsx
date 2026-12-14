@@ -33,6 +33,7 @@ jest.mock('#/env', () => ({
   IS_NATIVE: true,
   // metrics are off unless a host is configured, see `MetricsClient`
   METRICS_API_HOST: 'https://metrics.test',
+  DEFAULT_ON_GATES: 'none',
 }))
 jest.mock('#/logger/transports/sentry', () => ({sentryTransport: jest.fn()}))
 jest.mock('#/logger/transports/console', () => ({consoleTransport: jest.fn()}))

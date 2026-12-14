@@ -130,6 +130,15 @@ export const DEFAULT_FEEDS_DID: DidString = (process.env
   .EXPO_PUBLIC_DEFAULT_FEEDS_DID || 'did:web:feeds.sunaba.network') as DidString
 
 /**
+ * Feature gates this build turns on by itself. sunaba never fetches GrowthBook,
+ * so every gate not named here stays off. A comma separated list of gate keys
+ * (see `src/analytics/features/types.ts`); empty means the default, and a value
+ * that names no gate, such as `none`, turns them all off.
+ */
+export const DEFAULT_ON_GATES: string =
+  process.env.EXPO_PUBLIC_DEFAULT_ON_GATES || 'post_editing:enable'
+
+/**
  * Features that need a Bluesky-operated service sunaba does not use. They are
  * switched off here so the entry points are hidden instead of failing.
  */

@@ -41,6 +41,7 @@ They are read in `src/env/sunaba.ts` (and `app.config.js` for the native config)
 | `EXPO_PUBLIC_CHAT_URL` | DM service origin | `https://api.bsky.chat` (kept on purpose) | `https://chat.disabled.sunaba.test` (does not exist) |
 | `EXPO_PUBLIC_OGCARD_URL` | Starter-pack image service. Empty (the default) means no image is requested: the share dialog shows the link and QR code straight away and "save image" is hidden | empty | empty |
 | `EXPO_PUBLIC_DEFAULT_FEEDS_DID` | Publisher of the default feeds. sunaba has none yet | `did:web:feeds.sunaba.network` | `did:web:feeds.sunaba.test` (does not exist) |
+| `EXPO_PUBLIC_DEFAULT_ON_GATES` | Feature gates that are on without GrowthBook, comma separated. Every other gate is off. `none` turns them all off | `post_editing:enable` | (default) |
 | `EXPO_PUBLIC_ENV` | `production` for anything that is served | `development` unless set | `production` |
 
 The app never calls Ozone directly: reports and appeals go through the user's
@@ -126,7 +127,7 @@ It calls nothing else.
 
 ## What this fork changes
 
-Six commits on top of upstream `main`, by area (see `git log`):
+The commits on top of upstream `main`, by area (see `git log`):
 
 1. Addresses and DIDs become build variables, with sunaba as the default.
 2. Moderation: the app asks for sunaba's Ozone only, filters everything else
@@ -145,6 +146,7 @@ Six commits on top of upstream `main`, by area (see `git log`):
    "これは sunaba.network です。Bluesky 公式のアプリではありません。".
 6. Build: Dockerfile, bskyweb, templates, `.well-known`, the audit, and a
    gitleaks workflow.
+7. Post editing is turned on (see [Feature gates](#feature-gates)).
 
 ### Labelers
 
@@ -197,6 +199,21 @@ Related behaviour, each one a deliberate choice:
   Bluesky's app id and there is no push service for sunaba. `FEATURES.push` is
   off, so a native build neither asks for the OS permission nor registers a
   token. The web app does not use push.
+
+## Feature gates
+
+Upstream hides unreleased features behind GrowthBook gates, and sunaba never
+fetches GrowthBook, so they are all off. `EXPO_PUBLIC_DEFAULT_ON_GATES` names the
+exceptions; the default is `post_editing:enable` (editing a post).
+
+Editing writes the record on the account's PDS (`com.atproto.repo.getRecord`,
+then `putRecord` with `swapRecord`) and then asks the AppView to confirm it
+(`app.bsky.feed.getPosts`). The edit history page reads
+`app.bsky.feed.getPostVersions`, so the AppView must serve that. The app offers
+an edit only within five minutes of posting, once per post, and only to
+accounts at least seven days old.
+
+`post_editing:nux:enable` (the announcement dialog) is not needed and stays off.
 
 ## Audit
 

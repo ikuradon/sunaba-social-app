@@ -41,7 +41,8 @@ const TIMEOUT_PREFER_FRESH_GATES = 1500
 /**
  * Feature gates are only fetched when a GrowthBook client key is configured at
  * build time, which sunaba does not do. Without one the SDK is never
- * initialised, so nothing is fetched and every gate keeps its default.
+ * initialised, so nothing is fetched and only the gates in DEFAULT_ON_GATES are
+ * on.
  */
 const ENABLED = !!env.GROWTHBOOK_CLIENT_KEY && !!env.GROWTHBOOK_API_HOST
 
@@ -53,11 +54,24 @@ const sdkOptions = {
 const bootstrap = ENABLED ? readFeatureBootstrap(sdkOptions) : undefined
 
 /**
+ * The gates named in DEFAULT_ON_GATES, as GrowthBook features that are on by
+ * default. Only used without GrowthBook, which would otherwise decide them.
+ */
+const defaultOnFeatures = Object.fromEntries(
+  env.DEFAULT_ON_GATES.split(',').map(key => [
+    key.trim(),
+    {defaultValue: true},
+  ]),
+)
+
+/**
  * Shared SDK instance. Assumes a single active account context, with attributes
  * supplied by AnalyticsFeaturesContext before its children evaluate features.
  */
 export const features = createGrowthBook(
-  ENABLED ? sdkOptions : {enableDevMode: env.IS_INTERNAL},
+  ENABLED
+    ? sdkOptions
+    : {enableDevMode: env.IS_INTERNAL, features: defaultOnFeatures},
   bootstrap,
 )
 
